@@ -290,3 +290,8 @@ details summary { cursor: pointer; font-weight: 500; margin-top: 10px; }
   .vocab tr { display: block; padding: 8px 0; border-bottom: 1px solid var(--line); }
   .vocab .vi { width: auto; }
 }
+
+/* folder connect */
+.folder { display: inline-flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.folder .btn { padding: 4px 10px; font-size: 13px; }
+.pill-msg { color: var(--bad); font-size: 13px; }
