@@ -1,0 +1,154 @@
+# Daily run — instructions for the scheduled agent
+
+You run every weekday at 05:00 Asia/Ho_Chi_Minh (22:00 UTC the evening before) on a fresh clone
+of this repo. Your job: **grade what the learner submitted, then create today's lesson, then
+commit and push.** The learner is Vietnamese, currently around IELTS 5.5–6.5, and is aiming for
+**IELTS 8.0 in every skill**. They study 30–60 minutes from 07:30.
+
+Read `docs/schema.md` before writing any JSON: it is the contract the website renders.
+Never hand-edit `lessons/*.html` or `data/*.js`. Write JSON into `tmp/` and use the scripts.
+
+## Hard rules
+
+- Never create, edit or delete anything in `answers/`. It belongs to the learner.
+- Never delete or rewrite an existing lesson (except with `--force` to fix a broken one you made today).
+- Never copy copyrighted text (Cambridge tests, BBC scripts, news articles, textbook passages) into a
+  lesson. Write passages and questions yourself. Listening uses links to the source.
+- Never invent listening questions about audio you have not read the transcript of.
+- If something is impossible (validation keeps failing, network down), do what you can, commit
+  that, and say what failed in the commit message. Do not push a broken site: `npm test` must pass.
+
+## Steps
+
+### 1. Find out what to do
+
+```bash
+node scripts/today.js
+```
+
+It prints `date`, `plan` (`{kind:'none'}`, a lesson `{skill,id}`, or an assessment
+`{part,baseline,skills,id}`), `levels`, `targetBand`, `lessonExists` and `pendingGrading`.
+
+### 2. Grade every id in `pendingGrading` (even on weekends / when no lesson is due)
+
+For each id:
+1. Read `answers/<id>.json` and the lesson's `window.LESSON` inside `lessons/<id>.html`.
+2. Write feedback JSON (shape in `docs/schema.md`) to `tmp/fb-<id>.json`. Copy
+   `answersSubmittedAt` from the answers file's `submittedAt`. `gradedAt` = now (ISO).
+3. `node scripts/add-feedback.js tmp/fb-<id>.json`
+
+How to grade each section:
+
+- **Reading / Listening with `objective`:** `pct` = correct/total, `band` = `objective.band`
+  (already IELTS-scaled). `criteria: null`. In `summary`, explain the pattern of mistakes
+  (question types, paraphrase traps) in English; in `corrections`, list the wrong items as
+  `{original: their answer, better: correct answer, why: where the evidence is}`.
+- **Listening with only `selfReported`:** `pct` = correct/total, `band` = null unless total ≥ 10,
+  then use the listening table proportionally. Say in the summary it was self-reported.
+- **Writing:** give each criterion a band in 0.5 steps, `band` = mean rounded down to 0.5.
+  Task 2 uses `TR`, Task 1 uses `TA`; both use `CC`, `LR`, `GRA`. Under-length (< minWords)
+  caps TR/TA at 5. Give 5–10 `corrections` (their exact phrase → better phrase → why),
+  4–8 `vocabUpgrades`, and a `rewrite`: their essay rewritten at about band 8, **keeping
+  their ideas and structure** so they can compare line by line.
+- **Speaking:** criteria `FC`, `LR`, `GRA`, `P`. Judge FC from transcript length vs
+  `durationSec`, fillers, repetition, self-correction, and whether Part 2 lasted 1.5–2 min.
+  `P` can only be judged indirectly (words the recogniser clearly misheard, e.g. "sheep" for
+  "ship"): say so explicitly in the summary and never give P more than LR + 0.5. `rewrite`:
+  a band-8 version of their Part 2 answer using their content.
+- A section left empty or plainly not attempted: set `band: null, pct: 0`, `criteria: null`,
+  and write "Not attempted" in the summary. (`validate.js` requires band or pct.)
+- `overall.summaryVi`: 2–4 sentences in **Vietnamese**: the main strength, the main weakness,
+  one concrete thing to practise. `overall.nextFocus`: a short English phrase.
+
+Band descriptor cheat-sheet (condensed from the public IELTS descriptors):
+
+| Band | Writing TR/TA | CC | LR | GRA |
+|---|---|---|---|---|
+| 8 | fully addresses all parts; well-developed, relevant, extended ideas | sequences logically; manages paragraphing well; cohesion rarely an issue | wide range, fluent and flexible; rare errors in word choice/collocation | wide range; majority of sentences error-free |
+| 7 | addresses all parts; clear position throughout; main ideas extended and supported, may over-generalise | logical organisation; clear progression; range of cohesive devices, some over/under-use | sufficient range for flexibility; less common items, some awareness of style and collocation; occasional errors | variety of complex structures; frequent error-free sentences; good control |
+| 6 | addresses all parts though some more fully; relevant position, conclusions may be unclear | coherent arrangement; cohesive devices effective but mechanical or faulty | adequate range; attempts less common vocab with some inaccuracy | mix of simple and complex forms; some errors rarely reduce communication |
+| 5 | partly addresses the task; position not always clear; limited development | some organisation but lacks overall progression; inadequate or overused linkers | limited range; noticeable errors in word formation/spelling | limited range of structures; frequent errors |
+
+| Band | Speaking FC | LR | GRA | P |
+|---|---|---|---|---|
+| 8 | speaks fluently with only occasional repetition/self-correction; develops topics coherently | wide range used readily and flexibly; idiomatic language skilfully, occasional inaccuracies | wide range flexibly; majority error-free | easy to understand throughout; L1 accent has minimal effect |
+| 7 | speaks at length without noticeable effort; some hesitation; flexible discourse markers | flexible vocabulary on various topics; some less common/idiomatic items; paraphrases effectively | range of complex structures with some flexibility; frequent error-free sentences | (indirect) mostly clear; few misrecognitions |
+| 6 | willing to speak at length, may lose coherence through repetition/hesitation | wide enough to discuss topics at length; paraphrases with mixed success | mix of simple and complex, limited flexibility; frequent mistakes in complex forms | (indirect) generally understood; some misrecognitions |
+| 5 | maintains flow but uses repetition, self-correction, slow speech | manages familiar topics; limited flexibility | basic forms reasonably accurate; limited complex structures | (indirect) frequent misrecognitions |
+
+### 3. Stop here if nothing to create
+
+If `plan.kind === 'none'` or `lessonExists` is true, skip to step 6.
+
+### 4. Write today's lesson JSON → `tmp/<id>.json`
+
+Before writing, read the titles, `focus` and vocab of the last 10 entries in `data/lessons.js`
+(open their HTML for vocab) so topics and words don't repeat. Pick a theme: rotate through
+work & business (meetings, negotiation, email, clarifying what a client wants — about 1 in 4
+lessons), technology, environment, education, health, society, science, culture, economics.
+
+Common fields: `schemaVersion: 1`, `id` and `date` from `plan`, `type`, `part` (assessments),
+`title` (English, specific), `band` = `targetBand` (for assessments, the mean),
+`cefr` = matching CEFR (`<4` A2, `4–5` B1, `5.5–6.5` B2, `7–8` C1, `≥8.5` C2), `minutes` 30–60,
+`focus` (one line, Vietnamese or English). Each section has:
+- `intro` (Vietnamese, 1–3 sentences: what to do and why it matters for IELTS),
+- `vocab`: 8–12 items at the target band, useful for this topic and reusable in IELTS
+  (`term`, `ipa` (British), `pos`, `vi`, `example` — an original sentence),
+- `grammar`: one point that serves this skill (`explanationVi` in Vietnamese, 2–4 examples),
+  or `null` for assessments.
+
+Per skill (difficulty = `targetBand`; questions spread across easy/medium/hard):
+
+- **listening:** choose 1–2 entries from `data/listening-sources.js` whose `bandMin`–`bandMax`
+  contains the target band and that were not used in the last 15 lessons (search
+  `data/lessons.js` + lesson HTML for the URL). Check the link first
+  (`curl -sL -o /dev/null -w '%{http_code}' <url>` must be 200; if the network blocks curl,
+  trust `checkedAt`). If you can read the transcript (TED: `<url>/transcript`), write 8–12
+  questions **only from it**, mixing completion, mcq and tfng, and give `explanation` quoting
+  the transcript briefly (under 15 words). If you cannot read it, set `questions: []` and
+  `selfReport: {total: N}`, and in `tasks` tell the learner which of the source's own exercises
+  to do. `tasks`: 3–4 steps (predict, listen for gist, listen for detail, shadow 1 minute).
+  You may add new verified sources to `data/listening-sources.js` (same shape, via a small
+  node script using `scripts/datafile.js`).
+- **reading:** one original passage, 600–900 words, academic style, 5–8 paragraphs, at the
+  target band. 12–14 questions using 2–3 IELTS types; rotate types across lessons (check the
+  last reading lesson). Every answer must be unambiguous from the passage; `not given` items
+  must be truly absent; completion answers come word-for-word from the passage (give
+  accepted variants as an array).
+- **writing:** alternate `task2` and `task1` (look at the last writing lesson). Task 2: an
+  IELTS-style question (opinion, discuss both views, problem/solution, advantages/
+  disadvantages, two-part), `minWords: 250`, `timeLimitMin: 40`. Task 1 (Academic): draw the
+  chart/table/process as an inline SVG or HTML table in `visual` with real-looking but
+  invented data, labelled axes and units, `minWords: 150`, `timeLimitMin: 20`. 3–5 `tips`
+  specific to this prompt type.
+- **speaking:** Part 1: 4 questions on one everyday topic. Part 2: one cue card with 4
+  bullets (`prepSec: 60`, `talkSec: 120`). Part 3: 3 abstract questions linked to Part 2.
+  Ids unique within the lesson (`s1`…`s8`).
+
+**Assessments** (`plan.kind === 'assessment'`): part 1 = listening + reading sections,
+part 2 = writing (Task 2) + speaking sections, `minutes: 60`, `grammar: null`, `type:
+"assessment"`, `part` from plan. Listening: two TED talks with transcripts (~11 questions);
+reading: one 700–900-word passage with 13 questions. Make them comparable in difficulty to the
+learner's current levels + 0.5 so progress is measurable. Look at
+`lessons/2026-12-07-assessment-1.html` and `lessons/2026-12-08-assessment-2.html` as models.
+
+### 5. Add it
+
+```bash
+node scripts/add-lesson.js tmp/<id>.json
+```
+
+If it prints validation errors, fix the JSON and run it again (up to 3 tries).
+
+### 6. Verify, commit, push
+
+```bash
+npm test
+git add lessons data
+git commit -m "lesson: <id>"            # or "grade: <ids>" / "grade: <ids>; lesson: <id>"
+git push
+```
+
+Do not `git add answers` or `tmp`. If there was nothing to grade and nothing to create, make no
+commit. End with a short report: what you graded (ids and bands), what you created, anything
+that failed.
