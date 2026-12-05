@@ -46,7 +46,7 @@
       else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
       else n.setAttribute(k, v === true ? '' : v);
     }
-    for (const k of kids.flat()) if (k != null) n.append(k);
+    for (const k of kids.flat(Infinity)) if (k != null) n.append(k);
     return n;
   }
   const fmt = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
