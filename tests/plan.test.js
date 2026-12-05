@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const C = require('../assets/core.js');
 const { loadData } = require('./helpers.js');
-const plan = loadData('data/plan.js', 'PLAN');
+const plan = loadData('tests/fixtures/plan.js', 'PLAN');
 const L = { listening: 6, reading: 6, writing: 5.5, speaking: 5.5 };
 
 test('cloud UTC run maps to local Monday', () =>

@@ -12,8 +12,14 @@ const fixture = (n) => JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures
 
 function makeRoot() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'eng-'));
-  for (const d of ['data', 'templates', 'lessons']) fs.cpSync(path.join(REPO, d), path.join(root, d), { recursive: true });
+  for (const d of ['data', 'templates']) fs.cpSync(path.join(REPO, d), path.join(root, d), { recursive: true });
+  // Tests must not depend on the live, agent-updated data: use fixed fixtures.
   fs.writeFileSync(path.join(root, 'data/lessons.js'), 'window.LESSONS = [];\n');
+  fs.copyFileSync(path.join(__dirname, 'fixtures', 'plan.js'), path.join(root, 'data/plan.js'));
+  fs.copyFileSync(path.join(__dirname, 'fixtures', 'progress.js'), path.join(root, 'data/progress.js'));
+  fs.rmSync(path.join(root, 'data/feedback'), { recursive: true, force: true });
+  fs.mkdirSync(path.join(root, 'data/feedback'));
+  fs.mkdirSync(path.join(root, 'lessons'));
   fs.mkdirSync(path.join(root, 'answers'), { recursive: true });
   return root;
 }

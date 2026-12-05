@@ -5,8 +5,10 @@ of this repo. Your job: **grade what the learner submitted, then create today's 
 commit and push.** The learner is Vietnamese, currently around IELTS 5.5–6.5, and is aiming for
 **IELTS 8.0 in every skill**. They study 30–60 minutes from 07:30.
 
-Read `docs/schema.md` before writing any JSON: it is the contract the website renders.
-Never hand-edit `lessons/*.html` or `data/*.js`. Write JSON into `tmp/` and use the scripts.
+Read `docs/schema.md` before writing any JSON: it is the contract the website renders (its
+`//` comments are explanations, not part of the JSON). Never hand-edit `lessons/*.html` or
+`data/*.js`. Write JSON into `tmp/` (create it with `mkdir -p tmp`; it is git-ignored) and use the
+scripts. To read a lesson's data, extract the `window.LESSON = …;` line from its HTML.
 
 ## Hard rules
 
@@ -31,6 +33,9 @@ It prints `date`, `plan` (`{kind:'none'}`, a lesson `{skill,id}`, or an assessme
 
 ### 2. Grade every id in `pendingGrading` (even on weekends / when no lesson is due)
 
+Only lessons the learner submitted appear here; a lesson with no answers file is simply not
+done yet — never grade or penalise it.
+
 For each id:
 1. Read `answers/<id>.json` and the lesson's `window.LESSON` inside `lessons/<id>.html`.
 2. Write feedback JSON (shape in `docs/schema.md`) to `tmp/fb-<id>.json`. Copy
@@ -45,13 +50,17 @@ How to grade each section:
   `{original: their answer, better: correct answer, why: where the evidence is}`.
 - **Listening with only `selfReported`:** `pct` = correct/total, `band` = null unless total ≥ 10,
   then use the listening table proportionally. Say in the summary it was self-reported.
-- **Writing:** give each criterion a band in 0.5 steps, `band` = mean rounded down to 0.5.
+- **Rounding (writing and speaking):** give each criterion a whole or half band. Section `band`
+  = mean of all criteria (including `P`), rounded to the nearest 0.5 with .25 → up to .5 and
+  .75 → up to the next whole band (e.g. 5.375 → 5.5, 6.125 → 6.0, 6.75 → 7.0).
+- **Writing:** criteria as below.
   Task 2 uses `TR`, Task 1 uses `TA`; both use `CC`, `LR`, `GRA`. Under-length (< minWords)
   caps TR/TA at 5. Give 5–10 `corrections` (their exact phrase → better phrase → why),
   4–8 `vocabUpgrades`, and a `rewrite`: their essay rewritten at about band 8, **keeping
   their ideas and structure** so they can compare line by line.
 - **Speaking:** criteria `FC`, `LR`, `GRA`, `P`. Judge FC from transcript length vs
   `durationSec`, fillers, repetition, self-correction, and whether Part 2 lasted 1.5–2 min.
+  A Part 2 under 60 s caps FC at 5. Unanswered questions lower FC (and say which ones).
   `P` can only be judged indirectly (words the recogniser clearly misheard, e.g. "sheep" for
   "ship"): say so explicitly in the summary and never give P more than LR + 0.5. `rewrite`:
   a band-8 version of their Part 2 answer using their content.
@@ -87,9 +96,13 @@ Before writing, read the titles, `focus` and vocab of the last 10 entries in `da
 work & business (meetings, negotiation, email, clarifying what a client wants — about 1 in 4
 lessons), technology, environment, education, health, society, science, culture, economics.
 
+**Run `node scripts/today.js` again after grading** — grading can change levels — and use the
+new `targetBand`.
+
 Common fields: `schemaVersion: 1`, `id` and `date` from `plan`, `type`, `part` (assessments),
 `title` (English, specific), `band` = `targetBand` (for assessments, the mean),
-`cefr` = matching CEFR (`<4` A2, `4–5` B1, `5.5–6.5` B2, `7–8` C1, `≥8.5` C2), `minutes` 30–60,
+`cefr` = matching CEFR (`≤3.5` A2, `4–5` B1, `5.5–6.5` B2, `7–8` C1, `≥8.5` C2), `minutes`
+(listening 35, reading 45, writing task1 35 / task2 55, speaking 30, assessments 60),
 `focus` (one line, Vietnamese or English). Each section has:
 - `intro` (Vietnamese, 1–3 sentences: what to do and why it matters for IELTS),
 - `vocab`: 8–12 items at the target band, useful for this topic and reusable in IELTS
