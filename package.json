@@ -1,0 +1,7 @@
+{
+  "name": "english-study",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  }
+}
