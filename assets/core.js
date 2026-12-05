@@ -64,5 +64,76 @@
     return { kind: 'lesson', skill, id: `${iso}-${skill}` };
   }
 
-  return { SKILLS, todayLocal, weekdayOf, addDays, daysBetween, weakestSkill, planForDate };
+  // ---------- scoring ----------
+  function normalizeAnswer(s) {
+    return String(s == null ? '' : s)
+      .toLowerCase()
+      .replace(/[.,;:!?"'()]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .replace(/^(a|an|the) /, '');
+  }
+  function normalizeTfng(s) {
+    const n = normalizeAnswer(s);
+    if (n === 'ng' || n === 'not given') return 'not given';
+    if (n === 't') return 'true';
+    if (n === 'f') return 'false';
+    return n;
+  }
+  function isCorrect(question, given) {
+    const accepted = Array.isArray(question.answer) ? question.answer : [question.answer];
+    const norm = question.type === 'tfng' ? normalizeTfng : normalizeAnswer;
+    const g = norm(given);
+    if (!g) return false;
+    return accepted.some((a) => norm(a) === g);
+  }
+  function scoreObjective(questions, responses) {
+    const items = questions.map((q) => {
+      const given = (responses && responses[q.id]) || '';
+      return { id: q.id, given, correct: isCorrect(q, given), expected: q.answer };
+    });
+    return { correct: items.filter((i) => i.correct).length, total: items.length, items };
+  }
+
+  const BAND_TABLES = {
+    listening: [[39, 9], [37, 8.5], [35, 8], [32, 7.5], [30, 7], [26, 6.5], [23, 6], [18, 5.5], [16, 5], [13, 4.5], [10, 4], [8, 3.5], [6, 3], [4, 2.5]],
+    reading: [[39, 9], [37, 8.5], [35, 8], [33, 7.5], [30, 7], [27, 6.5], [23, 6], [19, 5.5], [15, 5], [13, 4.5], [10, 4], [8, 3.5], [6, 3], [4, 2.5]],
+  };
+  function rawToBand(correct, total, skill) {
+    if (!total) return null;
+    const raw = Math.round((correct / total) * 40);
+    for (const [min, band] of BAND_TABLES[skill] || BAND_TABLES.reading) if (raw >= min) return band;
+    return 2;
+  }
+
+  // ---------- levels ----------
+  const roundHalf = (b) => Math.round(b * 2) / 2;
+  const targetBand = (level) => Math.min(level + 0.5, 9);
+  function bandToCefr(band) {
+    if (band < 4) return 'A2';
+    if (band <= 5) return 'B1';
+    if (band <= 6.5) return 'B2';
+    if (band <= 8) return 'C1';
+    return 'C2';
+  }
+  function applyAssessment(levels, bands, baseline) {
+    const out = Object.assign({}, levels);
+    for (const s of Object.keys(bands)) {
+      const b = roundHalf(bands[s]);
+      const prev = levels[s];
+      out[s] = baseline || prev == null ? b : Math.min(prev + 1, Math.max(prev - 1, b));
+    }
+    return out;
+  }
+  function maybeRaiseLevel(level, results) {
+    if (results.length < 3) return level;
+    const strong = (r) => (r.pct != null && r.pct >= 0.8) || (r.band != null && r.band >= level + 0.5);
+    return results.slice(-3).every(strong) ? Math.min(level + 0.5, 9) : level;
+  }
+
+  return {
+    SKILLS, todayLocal, weekdayOf, addDays, daysBetween, weakestSkill, planForDate,
+    normalizeAnswer, isCorrect, scoreObjective, rawToBand,
+    targetBand, bandToCefr, applyAssessment, maybeRaiseLevel,
+  };
 });
