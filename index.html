@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>English 8.0 — Lịch học</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="page-home">
+  <header class="site-header">
+    <a class="brand" href="index.html">English 8.0</a>
+    <nav><a href="index.html" aria-current="page">Lịch học</a><a href="progress.html">Tiến độ</a></nav>
+    <span class="spacer"></span>
+    <span id="folder-slot"></span>
+  </header>
+  <main>
+    <section class="today" id="today" aria-live="polite"></section>
+    <div class="toolbar">
+      <div class="tabs" role="group" aria-label="Kiểu xem" id="tabs"></div>
+      <div class="filters" role="group" aria-label="Lọc theo kỹ năng" id="filters"></div>
+      <div class="nav-range" id="nav-range"></div>
+    </div>
+    <section id="view"></section>
+  </main>
+  <script src="data/plan.js"></script>
+  <script src="data/progress.js"></script>
+  <script src="data/lessons.js"></script>
+  <script src="assets/core.js"></script>
+  <script src="assets/submit.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
