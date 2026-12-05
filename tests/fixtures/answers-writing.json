@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "lessonId": "2026-12-09-writing",
+  "submittedAt": "2026-12-09T01:20:00.000Z",
+  "timeSpentSec": 2400,
+  "sections": [{ "skill": "writing", "objective": null, "selfReported": null, "writing": { "task": "task2", "text": "Some essay.", "wordCount": 2 }, "speaking": null }]
+}

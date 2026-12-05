@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-10-reading",
+  "date": "2026-12-10",
+  "type": "lesson",
+  "part": null,
+  "title": "Harbour cities </script> & heat",
+  "band": 6.5,
+  "cefr": "B2",
+  "minutes": 40,
+  "focus": "T/F/NG and completion",
+  "sections": [{
+    "skill": "reading",
+    "intro": "Read for gist first.",
+    "vocab": [{ "term": "mitigate", "ipa": "/ˈmɪtɪɡeɪt/", "pos": "verb", "vi": "giảm nhẹ", "example": "Trees mitigate heat." }],
+    "grammar": null,
+    "reading": {
+      "passageTitle": "Cities by the sea",
+      "paragraphs": ["Para <b>&</b> one.", "Para two."],
+      "questions": [
+        { "id": "r1", "level": "easy", "type": "tfng", "prompt": "Cities are hot.", "answer": "true", "explanation": "Para A." },
+        { "id": "r2", "level": "medium", "type": "mcq", "prompt": "Pick one", "options": ["A", "B"], "answer": "B", "explanation": "x" },
+        { "id": "r3", "level": "hard", "type": "completion", "prompt": "The ____ cools the city.", "answer": ["harbour", "harbor"], "explanation": "y" }
+      ]
+    }
+  }]
+}

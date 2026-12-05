@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "lessonId": "2026-12-09-writing",
+  "gradedAt": "2026-12-09T22:05:00.000Z",
+  "answersSubmittedAt": "2026-12-09T01:20:00.000Z",
+  "overall": { "summaryVi": "Tốt.", "nextFocus": "Cohesion" },
+  "sections": [{ "skill": "writing", "band": 6.5, "criteria": { "TR": 6.5, "CC": 6.5, "LR": 6, "GRA": 6.5 }, "pct": null, "summary": "ok", "corrections": [], "vocabUpgrades": [], "rewrite": null }]
+}
