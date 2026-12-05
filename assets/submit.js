@@ -64,12 +64,17 @@
       let p = await h.queryPermission({ mode: 'readwrite' });
       if (p !== 'granted') p = await h.requestPermission({ mode: 'readwrite' });
       if (p === 'granted') {
-        const dir = await h.getDirectoryHandle('answers', { create: true });
-        const file = await dir.getFileHandle(`${answers.lessonId}.json`, { create: true });
-        const w = await file.createWritable();
-        await w.write(JSON.stringify(answers, null, 2) + '\n');
-        await w.close();
-        how = 'written';
+        try {
+          const dir = await h.getDirectoryHandle('answers', { create: true });
+          const file = await dir.getFileHandle(`${answers.lessonId}.json`, { create: true });
+          const w = await file.createWritable();
+          await w.write(JSON.stringify(answers, null, 2) + '\n');
+          await w.close();
+          how = 'written';
+        } catch (e) {
+          // Folder moved/deleted or write refused: never lose the answers, fall back to a download.
+          console.warn('Folder write failed, downloading instead:', e);
+        }
       }
     }
     if (how === 'downloaded') download(answers);

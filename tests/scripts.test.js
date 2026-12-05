@@ -158,3 +158,15 @@ test('three strong lessons raise the level', () => {
   assert.equal(p.levels.writing, 6);
   assert.equal(p.levelsSetAt.writing, '2026-12-23');
 });
+
+test('regrading a later assessment clamps against levels before that assessment', () => {
+  const root = makeRoot();
+  assert.equal(run('add-feedback.js', [tmpJson(root, 'a.json', assessmentFeedback('2026-12-08-assessment-2', 5.5))], root).status, 0);
+  assert.equal(run('add-feedback.js', [tmpJson(root, 'b.json', assessmentFeedback('2026-12-18-assessment-2', 7))], root).status, 0);
+  let p = readData(path.join(root, 'data/progress.js'), 'PROGRESS');
+  assert.equal(p.levels.writing, 6.5);
+  assert.equal(run('add-feedback.js', [tmpJson(root, 'c.json', assessmentFeedback('2026-12-18-assessment-2', 7))], root).status, 0);
+  p = readData(path.join(root, 'data/progress.js'), 'PROGRESS');
+  assert.equal(p.levels.writing, 6.5);
+  assert.equal(p.assessments.length, 2);
+});

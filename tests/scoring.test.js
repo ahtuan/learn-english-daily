@@ -55,3 +55,11 @@ test('maybeRaiseLevel needs three strong in a row', () => {
   assert.equal(C.maybeRaiseLevel(6, [{ pct: 0.9 }, { pct: 0.9 }]), 6);
   assert.equal(C.maybeRaiseLevel(9, [{ pct: 1 }, { pct: 1 }, { pct: 1 }]), 9);
 });
+
+test('completion tolerates thousands commas, curly quotes and hyphens', () => {
+  assert.ok(C.isCorrect({ type: 'completion', answer: '1,000' }, '1000'));
+  assert.ok(C.isCorrect({ type: 'completion', answer: '1000' }, '1,000'));
+  assert.ok(C.isCorrect({ type: 'completion', answer: "children's park" }, 'children’s park'));
+  assert.ok(C.isCorrect({ type: 'completion', answer: 'well-known' }, 'well known'));
+  assert.ok(!C.isCorrect({ type: 'completion', answer: '1,000' }, '100'));
+});

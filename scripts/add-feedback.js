@@ -33,10 +33,13 @@ if (isAssessment) {
   const baseline = p.kind === 'assessment' && p.baseline;
   const bands = {};
   for (const s of fb.sections) if (s.band != null) bands[s.skill] = s.band;
+  // On a regrade, clamp against the levels from before this assessment, not after it.
+  const previous = progress.assessments.find((a) => a.id === id);
+  const levelsBefore = Object.assign({}, progress.levels, previous && previous.levelsBefore);
   progress.assessments = progress.assessments.filter((a) => a.id !== id);
-  progress.levels = Core.applyAssessment(progress.levels, bands, baseline);
+  progress.levels = Object.assign({}, progress.levels, Core.applyAssessment(levelsBefore, bands, baseline));
   for (const s of Object.keys(bands)) progress.levelsSetAt[s] = date;
-  progress.assessments.push({ id, date, baseline, bands, levelsAfter: Object.assign({}, progress.levels) });
+  progress.assessments.push({ id, date, baseline, bands, levelsBefore, levelsAfter: Object.assign({}, progress.levels) });
   progress.assessments.sort((a, b) => a.date.localeCompare(b.date));
 } else {
   for (const s of fb.sections) {

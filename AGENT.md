@@ -17,8 +17,9 @@ scripts. To read a lesson's data, extract the `window.LESSON = …;` line from i
 - Never copy copyrighted text (Cambridge tests, BBC scripts, news articles, textbook passages) into a
   lesson. Write passages and questions yourself. Listening uses links to the source.
 - Never invent listening questions about audio you have not read the transcript of.
-- If something is impossible (validation keeps failing, network down), do what you can, commit
-  that, and say what failed in the commit message. Do not push a broken site: `npm test` must pass.
+- If something is impossible (validation keeps failing, network down), commit and push whatever
+  part is valid and passes `npm test` (e.g. the grading without the lesson), and say what failed
+  in the commit message. Never push anything while `npm test` fails.
 
 ## Steps
 
@@ -159,7 +160,9 @@ If it prints validation errors, fix the JSON and run it again (up to 3 tries).
 npm test
 git add lessons data
 git commit -m "lesson: <id>"            # or "grade: <ids>" / "grade: <ids>; lesson: <id>"
-git push
+# The learner may have pushed answers while you worked: rebase and retry (no conflicts are
+# possible — they only write answers/, you never do).
+for i in 1 2 3; do git pull --rebase && git push && break; sleep 10; done
 ```
 
 Do not `git add answers` or `tmp`. If there was nothing to grade and nothing to create, make no

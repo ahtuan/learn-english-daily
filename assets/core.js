@@ -68,6 +68,10 @@
   function normalizeAnswer(s) {
     return String(s == null ? '' : s)
       .toLowerCase()
+      .replace(/[’‘]/g, "'")
+      .replace(/[“”]/g, '"')
+      .replace(/(\d),(?=\d{3}\b)/g, '$1')
+      .replace(/[-–—/]/g, ' ')
       .replace(/[.,;:!?"'()]/g, ' ')
       .replace(/\s+/g, ' ')
       .trim()
