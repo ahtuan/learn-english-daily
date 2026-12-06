@@ -137,5 +137,63 @@
     refreshPills();
   }
 
-  window.Submit = { isSupported, connect, status, submit, mountFolderPill, WRONG_FOLDER, _isStudyRoot: isStudyRoot };
+  // ---------- "run ./sync.sh" popup ----------
+  // The study folder is where this script lives, one level up (…/english/assets/submit.js).
+  const SCRIPT_URL = document.currentScript && document.currentScript.src;
+  function studyFolder() {
+    try {
+      const u = new URL('..', SCRIPT_URL);
+      if (u.protocol === 'file:') return decodeURIComponent(u.pathname).replace(/\/$/, '');
+    } catch (_) { /* fall through */ }
+    return null;
+  }
+  async function copyText(text, input) {
+    try { await navigator.clipboard.writeText(text); return true; } catch (_) {
+      input.select();
+      try { return document.execCommand('copy'); } catch (__) { return false; }
+    }
+  }
+  // opts: { title, lead (text), steps: [text] (optional, shown before the command), note (text) }
+  function showSyncDialog(opts) {
+    const folder = studyFolder();
+    const cmd = folder ? `cd "${folder}" && ./sync.sh` : './sync.sh';
+    const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    const dlg = mk('dialog', 'sync-dialog');
+    dlg.setAttribute('aria-labelledby', 'sync-title');
+    const h = mk('h2', null, opts.title); h.id = 'sync-title';
+    dlg.append(h);
+    if (opts.lead) dlg.append(mk('p', 'sync-lead', opts.lead));
+    const ol = mk('ol', 'sync-steps');
+    for (const s of opts.steps || []) ol.append(mk('li', null, s));
+    const li1 = mk('li', null, 'Mở ứng dụng Terminal.');
+    const li2 = mk('li', null, folder ? 'Chạy lệnh này (đã kèm thư mục ' : 'Vào thư mục english (thư mục chứa index.html) rồi chạy:');
+    if (folder) { li2.append(mk('code', null, folder), document.createTextNode('):')); }
+    const box = mk('div', 'sync-cmd');
+    const input = mk('input');
+    input.readOnly = true; input.value = cmd; input.setAttribute('aria-label', 'Lệnh sync');
+    input.addEventListener('focus', () => input.select());
+    const copy = mk('button', 'btn btn-primary', 'Sao chép lệnh');
+    copy.type = 'button';
+    copy.addEventListener('click', async () => {
+      copy.textContent = (await copyText(cmd, input)) ? 'Đã sao chép' : 'Hãy chọn và sao chép thủ công';
+    });
+    box.append(input, copy);
+    li2.append(box);
+    ol.append(li1, li2, mk('li', null, 'Chạy xong, tải lại trang này (Cmd+R).'));
+    dlg.append(ol);
+    if (opts.note) dlg.append(mk('p', 'sync-note', opts.note));
+    const close = mk('button', 'btn', 'Đã hiểu');
+    close.type = 'button';
+    close.addEventListener('click', () => dlg.close());
+    const actions = mk('div', 'sync-actions');
+    actions.append(close);
+    dlg.append(actions);
+    dlg.addEventListener('close', () => dlg.remove());
+    document.body.append(dlg);
+    dlg.showModal();
+    copy.focus();
+    return dlg;
+  }
+
+  window.Submit = { isSupported, connect, status, submit, mountFolderPill, showSyncDialog, studyFolder, WRONG_FOLDER, _isStudyRoot: isStudyRoot };
 })();

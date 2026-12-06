@@ -462,3 +462,26 @@ h2.sec { margin: 40px 0 14px; }
 .clips audio { height: 34px; max-width: 280px; }
 .btn-quiet { border-color: transparent; background: none; color: var(--ink-3); font-size: 13px; padding: 4px 8px; }
 .btn-quiet:hover { color: var(--bad); border-color: transparent; }
+
+/* ---------- "run ./sync.sh" popup ---------- */
+.sync-dialog {
+  width: min(560px, calc(100vw - 32px)); padding: 28px 30px 22px;
+  border: 0; border-radius: var(--r-lg); background: var(--surface); color: var(--ink);
+  box-shadow: 0 30px 80px -20px color-mix(in srgb, var(--ink) 55%, transparent);
+}
+.sync-dialog::backdrop { background: color-mix(in srgb, var(--ink) 35%, transparent); backdrop-filter: blur(2px); }
+.sync-dialog h2 {
+  font-size: 24px; margin-bottom: 10px; display: inline;
+  background: linear-gradient(transparent 58%, var(--hl-assessment) 58%, var(--hl-assessment) 92%, transparent 92%);
+}
+.sync-lead { color: var(--ink-2); margin: 14px 0 6px; }
+.sync-steps { padding-left: 22px; margin: 10px 0; }
+.sync-steps li { margin: 8px 0; }
+.sync-steps code { font-size: 13px; background: var(--paper); padding: 1px 6px; border-radius: 4px; word-break: break-all; }
+.sync-cmd { display: flex; gap: 8px; margin-top: 8px; }
+.sync-cmd input {
+  flex: 1; min-width: 0; padding: 9px 12px; border: 1.5px solid var(--line); border-radius: var(--r-sm);
+  background: var(--paper); font: 14px/1.4 ui-monospace, "SF Mono", Menlo, monospace;
+}
+.sync-note { font-size: 14px; color: var(--ink-2); background: color-mix(in srgb, var(--hl-assessment) 35%, var(--surface)); padding: 10px 14px; border-radius: var(--r-sm); }
+.sync-actions { display: flex; justify-content: flex-end; margin-top: 14px; }

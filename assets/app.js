@@ -103,7 +103,7 @@
     } else {
       const p = itemsFor(TODAY)[0];
       left.append(el('h1', { text: p ? p.title : 'Không có bài hôm nay' }),
-        el('div', { class: 'meta', text: 'Bài hôm nay sẽ có lúc 05:00. Nhớ chạy git pull trước khi học.' }));
+        el('div', { class: 'meta', text: 'Bài hôm nay được tạo lúc 05:00 trên GitHub — chạy ./sync.sh để tải về máy.' }));
       box.append(left);
     }
   }
@@ -209,4 +209,17 @@
 
   render();
   if (window.Submit && window.Submit.mountFolderPill) window.Submit.mountFolderPill(document.getElementById('folder-slot'));
+
+  // Today's lesson is due but not on this computer yet: ask for ./sync.sh.
+  const due = C.planForDate(PLAN, TODAY, LEVELS);
+  if (due.kind !== 'none' && !byDate[TODAY] && window.Submit && window.Submit.showSyncDialog) {
+    const hm = new Intl.DateTimeFormat('en-GB', { timeZone: PLAN.timezone, hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date());
+    const early = hm < '05:15';
+    window.Submit.showSyncDialog({
+      title: 'Chưa có bài hôm nay trên máy',
+      lead: early
+        ? `Bây giờ là ${hm}. Agent tạo bài lúc khoảng 05:00–05:15 — nếu chạy sync mà vẫn chưa có bài, đợi thêm vài phút rồi chạy lại.`
+        : 'Bài hôm nay đã được tạo trên GitHub. Chạy sync để tải bài (và nhận xét bài cũ) về máy:',
+    });
+  }
 })();

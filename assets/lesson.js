@@ -502,6 +502,16 @@
         msg.textContent = how === 'written'
           ? `Đã lưu answers/${L.id}.json${audioNote} — nhớ chạy ./sync.sh`
           : `Đã tải file ${L.id}.json — chép vào thư mục answers/ rồi chạy ./sync.sh${audioNote}`;
+        if (window.Submit.showSyncDialog) {
+          window.Submit.showSyncDialog({
+            title: 'Đã lưu bài — giờ hãy chạy sync',
+            lead: how === 'written'
+              ? `Bài làm đã nằm trong answers/${L.id}.json${audioNote}, nhưng chưa lên GitHub. Chạy sync để đẩy lên cho agent chấm:`
+              : `Trình duyệt đã tải về file ${L.id}.json (thư mục Downloads).`,
+            steps: how === 'written' ? [] : [`Chép file ${L.id}.json từ Downloads vào thư mục answers/ của thư mục học.`],
+            note: 'Hạn: trước 05:00 sáng mai thì sáng mai có điểm và nhận xét. Bài Nói: sync cũng chạy Whisper trên máy bạn.',
+          });
+        }
       } catch (e) {
         msg.dataset.ok = 'false';
         msg.textContent = `Chưa nộp được: ${e.message}`;
