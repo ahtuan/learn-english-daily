@@ -78,9 +78,15 @@
     const box = document.getElementById('today');
     box.replaceChildren();
     const wd = C.weekdayOf(TODAY);
-    const real = byDate[TODAY] && byDate[TODAY][0];
+    const reals = byDate[TODAY] || [];
+    // Several posts today (e.g. both baseline parts): start with the first one not yet done.
+    const real = reals.find((e) => statusOf(e) === 'todo') || reals[0];
     const left = el('div', {}, el('div', { class: 'when', text: `Hôm nay · ${fmtFull(TODAY)}` }));
     if (real) {
+      if (reals.length > 1) {
+        left.append(el('div', { class: 'meta', text: `Hôm nay có ${reals.length} bài — làm lần lượt: ` },
+          ...reals.map((e, i) => [i ? ', ' : '', el('a', { href: e.file, text: `phần ${e.part || i + 1}` }), ` (${STATUS_VI[statusOf(e)].toLowerCase()})`])));
+      }
       left.append(
         el('h1', {}, el('a', { href: real.file, text: real.title })),
         el('div', { class: 'meta' },

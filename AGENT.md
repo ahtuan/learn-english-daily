@@ -144,7 +144,7 @@ part 2 = writing (Task 2) + speaking sections, `minutes: 60`, `grammar: null`, `
 "assessment"`, `part` from plan. Listening: two TED talks with transcripts (~11 questions);
 reading: one 700–900-word passage with 13 questions. Make them comparable in difficulty to the
 learner's current levels + 0.5 so progress is measurable. Look at
-`lessons/2026-12-07-assessment-1.html` and `lessons/2026-12-08-assessment-2.html` as models.
+`lessons/2026-12-06-assessment-1.html` and `lessons/2026-12-06-assessment-2.html` as models.
 
 ### 5. Add it
 
