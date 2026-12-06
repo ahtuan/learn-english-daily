@@ -81,6 +81,7 @@
     const reals = byDate[TODAY] || [];
     // Several posts today (e.g. both baseline parts): start with the first one not yet done.
     const real = reals.find((e) => statusOf(e) === 'todo') || reals[0];
+    if (real) box.dataset.skill = real.skill; else box.removeAttribute('data-skill');
     const left = el('div', {}, el('div', { class: 'when', text: `Hôm nay · ${fmtFull(TODAY)}` }));
     if (real) {
       if (reals.length > 1) {
@@ -187,7 +188,7 @@
   function renderList(view) {
     const items = LESSONS.filter(matches).slice().sort((a, b) => b.date.localeCompare(a.date));
     if (!items.length) {
-      view.append(el('p', { class: 'empty', text: LESSONS.length ? 'Không có bài nào cho kỹ năng này.' : 'Chưa có bài nào. Bài đầu tiên là bài đánh giá đầu vào ngày 07/12.' }));
+      view.append(el('p', { class: 'empty', text: LESSONS.length ? 'Không có bài nào cho kỹ năng này.' : 'Chưa có bài nào. Bài đầu tiên là bài đánh giá đầu vào.' }));
       return;
     }
     view.append(el('ul', { class: 'list' }, items.map((e) => el('li', {},

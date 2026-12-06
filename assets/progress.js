@@ -43,7 +43,7 @@
   // ---------- chart ----------
   function chart() {
     const A = P.assessments || [];
-    if (!A.length) return el('p', { class: 'empty', text: 'Chưa có bài đánh giá — bài đầu vào là ngày 07/12 (Nghe + Đọc) và 08/12 (Viết + Nói).' });
+    if (!A.length) return el('p', { class: 'empty', text: 'Chưa có bài đánh giá — hãy làm 2 phần bài đánh giá đầu vào (Nghe + Đọc, Viết + Nói) trên trang Lịch học.' });
     const W = 760, H = 280, padL = 40, padR = 20, padT = 16, padB = 36;
     const y = (b) => padT + (9 - b) / 5 * (H - padT - padB);
     const x = (i) => A.length === 1 ? (padL + W - padR) / 2 : padL + i * (W - padL - padR) / (A.length - 1);

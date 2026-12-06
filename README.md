@@ -35,7 +35,7 @@ Nhận xét và band sẽ hiện ở đầu trang bài học (và ở trang **Ti
 | T5 | Nói | Đánh giá phần 1: Nghe + Đọc |
 | T6 | Kỹ năng yếu nhất | Đánh giá phần 2: Viết + Nói |
 
-Sửa lịch trong `data/plan.js`. Đánh giá đầu vào: 07/12 (Nghe + Đọc) và 08/12 (Viết + Nói).
+Sửa lịch trong `data/plan.js`. Đánh giá đầu vào: cả 2 phần ngày 06/12 (Nghe + Đọc, rồi Viết + Nói); bài học thường bắt đầu từ 07/12.
 
 ## Cho người phát triển
 
