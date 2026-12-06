@@ -47,6 +47,54 @@
   window.addEventListener('beforeunload', () => { clearTimeout(saveTimer); storage.set(DRAFT_KEY, state); });
   setInterval(() => { if (document.visibilityState === 'visible') { state.timeSpentSec += 10; save(); } }, 10000);
 
+  // ---------- sticky study clock ----------
+  // One countdown for the whole post (L.minutes), stored per lesson so a reload or a
+  // trip to a TED tab does not lose it. Running section timers (writing, Part 2) show beside it.
+  const TIMER_KEY = 'timer:' + L.id;
+  const BASE_TITLE = document.title;
+  const sectionClocks = new Set(); // { label, left: number|null }
+  let lessonTimer = storage.get(TIMER_KEY) || C.timerNew(L.minutes * 60);
+  const clock = (() => {
+    const label = el('span', { class: 'sb-label' });
+    const out = el('span', { class: 'sb-clock' });
+    const extra = el('span', { class: 'sb-extra' });
+    const toggle = el('button', { class: 'btn btn-primary sb-toggle', type: 'button' });
+    const reset = el('button', { class: 'btn sb-reset', type: 'button', text: 'Đặt lại' });
+    const fill = el('span');
+    const bar = el('div', { class: 'studybar', role: 'timer', 'aria-label': 'Đồng hồ làm bài' },
+      el('div', { class: 'sb-inner' }, label, out, extra, el('span', { class: 'sb-spacer' }), reset, toggle),
+      el('div', { class: 'sb-progress' }, fill));
+    function set(t) { lessonTimer = t; storage.set(TIMER_KEY, t); tick(); }
+    function tick() {
+      const r = C.timerRead(lessonTimer, Date.now());
+      out.textContent = C.formatClock(r.leftSec);
+      bar.dataset.state = r.over ? 'over' : !r.running ? (r.started ? 'paused' : 'idle') : r.leftSec <= 300 ? 'low' : 'running';
+      label.textContent = r.over ? 'Quá giờ' : r.running ? 'Còn lại' : r.started ? 'Tạm dừng' : 'Thời gian làm bài';
+      toggle.textContent = r.running ? 'Tạm dừng' : r.started ? 'Tiếp tục' : 'Bắt đầu tính giờ';
+      reset.hidden = !r.started;
+      fill.style.width = `${Math.min(100, (r.elapsedSec / lessonTimer.totalSec) * 100)}%`;
+      const active = [...sectionClocks].filter((c) => c.left != null);
+      extra.replaceChildren(...active.map((c) => el('span', { class: 'sb-sub', 'data-over': String(c.left <= 0) },
+        el('span', { class: 'muted', text: c.label }), ` ${C.formatClock(Math.max(0, c.left))}`)));
+      document.title = r.running ? `${C.formatClock(r.leftSec)} · ${BASE_TITLE}` : BASE_TITLE;
+    }
+    toggle.addEventListener('click', () => {
+      const now = Date.now();
+      set(C.timerRead(lessonTimer, now).running ? C.timerPause(lessonTimer, now) : C.timerStart(lessonTimer, now));
+    });
+    reset.addEventListener('click', () => {
+      if (confirm(`Đặt lại đồng hồ về ${L.minutes} phút?`)) set(C.timerNew(L.minutes * 60));
+    });
+    tick();
+    setInterval(tick, 500);
+    return {
+      bar, tick,
+      start() { if (!C.timerRead(lessonTimer, Date.now()).running) set(C.timerStart(lessonTimer, Date.now())); },
+      pause() { set(C.timerPause(lessonTimer, Date.now())); },
+      track(label) { const c = { label, left: null }; sectionClocks.add(c); return c; },
+    };
+  })();
+
   // ---------- TTS ----------
   function speak(text) {
     if (!('speechSynthesis' in window)) return;
@@ -224,20 +272,24 @@
       el('div', { class: 'prompt-box', text: b.prompt }),
       visual,
       b.tips && b.tips.length ? el('ul', { class: 'tips' }, b.tips.map((t) => el('li', { text: t }))) : null,
-      el('div', { class: 'writebar' }, timer(b.timeLimitMin * 60, 'Đồng hồ'), wc),
+      el('div', { class: 'writebar' }, timer(b.timeLimitMin * 60, 'Đồng hồ', 'Bài viết'), wc),
       ta);
   }
-  function timer(total, label) {
+  function timer(total, label, barLabel) {
     let left = total, handle = null;
+    const tracked = clock.track(barLabel || label);
     const out = el('span', { class: 'clock', text: mmss(left) });
     const btn = el('button', { class: 'btn', type: 'button', text: 'Bắt đầu' });
     btn.addEventListener('click', () => {
-      if (handle) { clearInterval(handle); handle = null; btn.textContent = 'Tiếp tục'; return; }
+      if (handle) { clearInterval(handle); handle = null; tracked.left = null; btn.textContent = 'Tiếp tục'; clock.tick(); return; }
       btn.textContent = 'Tạm dừng';
+      clock.start();
+      tracked.left = left;
       handle = setInterval(() => {
         left = Math.max(0, left - 1);
         out.textContent = mmss(left);
-        if (left === 0) { clearInterval(handle); handle = null; btn.textContent = 'Hết giờ'; btn.disabled = true; out.dataset.over = 'true'; }
+        tracked.left = left;
+        if (left === 0) { clearInterval(handle); handle = null; tracked.left = null; btn.textContent = 'Hết giờ'; btn.disabled = true; out.dataset.over = 'true'; }
       }, 1000);
     });
     return el('span', { class: 'timer' }, el('span', { class: 'muted', text: label }), out, btn);
@@ -301,19 +353,31 @@
     const prepOut = el('span', { class: 'clock', text: mmss(p2.prepSec || 60) });
     const talkOut = el('span', { class: 'clock', text: mmss(p2.talkSec || 120) });
     let talkHandle = null;
+    const prepClock = clock.track('Chuẩn bị Part 2');
+    const talkClock = clock.track('Nói Part 2');
     const p2item = speakingItem(p2.id, 2, p2.cue, {
       onStart() {
         let left = p2.talkSec || 120;
         clearInterval(talkHandle);
-        talkHandle = setInterval(() => { left -= 1; talkOut.textContent = mmss(Math.max(0, left)); if (left <= 0) { clearInterval(talkHandle); p2item.stop(); } }, 1000);
+        clock.start();
+        talkClock.left = left;
+        talkHandle = setInterval(() => {
+          left -= 1; talkOut.textContent = mmss(Math.max(0, left)); talkClock.left = left;
+          if (left <= 0) { clearInterval(talkHandle); talkClock.left = null; p2item.stop(); }
+        }, 1000);
       },
-      onStop() { clearInterval(talkHandle); },
+      onStop() { clearInterval(talkHandle); talkClock.left = null; clock.tick(); },
     });
     const prepBtn = el('button', { class: 'btn', type: 'button', text: `Chuẩn bị ${p2.prepSec || 60}s rồi tự ghi âm` });
     prepBtn.addEventListener('click', () => {
       prepBtn.disabled = true;
       let left = p2.prepSec || 60;
-      const h = setInterval(() => { left -= 1; prepOut.textContent = mmss(Math.max(0, left)); if (left <= 0) { clearInterval(h); prepBtn.disabled = false; p2item.start(); } }, 1000);
+      clock.start();
+      prepClock.left = left;
+      const h = setInterval(() => {
+        left -= 1; prepOut.textContent = mmss(Math.max(0, left)); prepClock.left = left;
+        if (left <= 0) { clearInterval(h); prepClock.left = null; prepBtn.disabled = false; p2item.start(); }
+      }, 1000);
     });
     return el('div', { class: 'body speaking' },
       el('h3', { text: 'Part 1' }), el('ol', { class: 'speak-list' }, b.part1.map((q) => speakingItem(q.id, 1, q.q).item)),
@@ -373,6 +437,7 @@
       btn.disabled = true;
       try {
         const how = await window.Submit.submit(answers);
+        clock.pause();
         msg.dataset.ok = 'true';
         msg.textContent = how === 'written'
           ? `Đã lưu answers/${L.id}.json — nhớ chạy ./sync.sh`
@@ -388,6 +453,7 @@
   }
 
   // ---------- mount ----------
+  (document.querySelector('.site-header') || root).after(clock.bar);
   root.append(renderHeader(), feedbackBox, ...L.sections.map(renderSection), renderSubmit());
   loadFeedback();
   if (window.Submit && window.Submit.mountFolderPill) window.Submit.mountFolderPill(document.getElementById('folder-slot'));

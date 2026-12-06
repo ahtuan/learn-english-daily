@@ -135,7 +135,23 @@
     return results.slice(-3).every(strong) ? Math.min(level + 0.5, 9) : level;
   }
 
+  // ---------- countdown timer (plain data, wall-clock based: survives reloads and background tabs) ----------
+  const timerNew = (totalSec) => ({ totalSec, elapsedMs: 0, startedAt: null });
+  const runMs = (t, now) => t.elapsedMs + (t.startedAt == null ? 0 : now - t.startedAt);
+  const timerStart = (t, now) => (t.startedAt != null ? t : Object.assign({}, t, { startedAt: now }));
+  const timerPause = (t, now) => (t.startedAt == null ? t : Object.assign({}, t, { elapsedMs: runMs(t, now), startedAt: null }));
+  function timerRead(t, now) {
+    const elapsedSec = Math.floor(runMs(t, now) / 1000);
+    const leftSec = t.totalSec - elapsedSec;
+    return { leftSec, elapsedSec, running: t.startedAt != null, over: leftSec < 0, started: runMs(t, now) > 0 || t.startedAt != null };
+  }
+  function formatClock(sec) {
+    const a = Math.abs(sec);
+    return `${sec < 0 ? '+' : ''}${Math.floor(a / 60)}:${String(a % 60).padStart(2, '0')}`;
+  }
+
   return {
+    timerNew, timerStart, timerPause, timerRead, formatClock,
     SKILLS, todayLocal, weekdayOf, addDays, daysBetween, weakestSkill, planForDate,
     normalizeAnswer, isCorrect, scoreObjective, rawToBand,
     targetBand, bandToCefr, applyAssessment, maybeRaiseLevel,

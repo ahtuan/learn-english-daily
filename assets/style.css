@@ -421,3 +421,37 @@ h2.sec { margin: 40px 0 14px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* ---------- sticky study clock (lesson pages) ---------- */
+.studybar {
+  position: sticky; top: 0; z-index: 20;
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+.sb-inner { max-width: 880px; margin: 0 auto; padding: 10px 24px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.sb-label { font-size: 13px; font-weight: 600; color: var(--ink-3); }
+.sb-clock {
+  font: 700 26px/1 var(--font-ui); font-variant-numeric: tabular-nums; letter-spacing: -0.01em;
+  padding: 4px 10px; border-radius: 8px;
+}
+.studybar[data-state="running"] .sb-clock { background: var(--hl-reading); color: #1a1e3a; }
+.studybar[data-state="low"] .sb-clock { background: var(--hl-speaking); color: #1a1e3a; }
+.studybar[data-state="over"] .sb-clock { background: var(--bad-bg); color: var(--bad); }
+.studybar[data-state="paused"] .sb-clock { color: var(--ink-2); box-shadow: inset 0 0 0 1.5px var(--line); }
+.studybar[data-state="idle"] .sb-clock { color: var(--ink-2); }
+.sb-extra { display: inline-flex; gap: 8px; flex-wrap: wrap; }
+.sb-sub { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; padding: 3px 9px; border-radius: 6px; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--line); }
+.sb-sub .muted { font-weight: 500; }
+.sb-sub[data-over="true"] { color: var(--bad); }
+.sb-spacer { flex: 1; }
+.sb-inner .btn { padding: 6px 14px; font-size: 14px; }
+.sb-progress { height: 3px; background: transparent; }
+.sb-progress span { display: block; height: 100%; width: 0; background: var(--c-reading); transition: width .5s linear; }
+.studybar[data-state="low"] .sb-progress span { background: var(--c-speaking); }
+.studybar[data-state="over"] .sb-progress span { background: var(--bad); }
+@media (max-width: 760px) {
+  .sb-inner { padding: 8px 16px; gap: 8px; }
+  .sb-label { display: none; }
+  .sb-clock { font-size: 22px; }
+}
