@@ -57,7 +57,17 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
-  async function submit(answers) {
+  // files: [{ path: 'recordings/<id>/s1-1.webm', blob }] written under the study folder first.
+  async function writeFile(root, relPath, data) {
+    const parts = relPath.split('/');
+    let dir = root;
+    for (const p of parts.slice(0, -1)) dir = await dir.getDirectoryHandle(p, { create: true });
+    const w = await (await dir.getFileHandle(parts[parts.length - 1], { create: true })).createWritable();
+    await w.write(data);
+    await w.close();
+  }
+
+  async function submit(answers, files) {
     let how = 'downloaded';
     const h = isSupported() ? await getHandle() : null;
     if (h) {
@@ -65,11 +75,8 @@
       if (p !== 'granted') p = await h.requestPermission({ mode: 'readwrite' });
       if (p === 'granted') {
         try {
-          const dir = await h.getDirectoryHandle('answers', { create: true });
-          const file = await dir.getFileHandle(`${answers.lessonId}.json`, { create: true });
-          const w = await file.createWritable();
-          await w.write(JSON.stringify(answers, null, 2) + '\n');
-          await w.close();
+          for (const f of files || []) await writeFile(h, f.path, f.blob);
+          await writeFile(h, `answers/${answers.lessonId}.json`, JSON.stringify(answers, null, 2) + '\n');
           how = 'written';
         } catch (e) {
           // Folder moved/deleted or write refused: never lose the answers, fall back to a download.

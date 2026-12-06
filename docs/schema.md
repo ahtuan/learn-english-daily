@@ -80,8 +80,37 @@ exception is `writing.visual`.
     "objective": { "correct": 9, "total": 13, "band": 6.5, "items": [{ "id", "given", "correct", "expected" }] } ,  // or null
     "selfReported": { "correct": 7, "total": 10 },                                          // or null
     "writing": { "task": "task2", "text": "…", "wordCount": 268 },                         // or null
-    "speaking": [{ "id": "p1q1", "part": 1, "prompt": "…", "transcript": "…", "durationSec": 31 }]  // or null
+    "speaking": [{ "id": "p1q1", "part": 1, "prompt": "…", "transcript": "…", "durationSec": 31,
+                   "audio": ["recordings/2026-12-10-speaking/p1q1-1.webm"] }]  // or null; audio paths are local only
   }]
+}
+```
+
+## SPEECH — `answers/speech/<id>.json` (written on the learner's Mac by `scripts/transcribe.js`, never by the agent)
+
+Made from the real recordings (`recordings/`, never pushed) when the learner runs `./sync.sh`.
+Missing if Whisper is not installed or nothing was recorded — then use the browser transcript.
+
+```json
+{
+  "schemaVersion": 1,
+  "lessonId": "2026-12-10-speaking",
+  "answersSubmittedAt": "2026-12-10T01:20:00.000Z",   // matches the answers file it was made from
+  "generatedAt": "…", "model": "ggml-small.en.bin",
+  "items": {
+    "s5": {
+      "part": 2, "clips": 2,
+      "transcript": "Well um I think that uh working from home is is quite useful …",
+      "wordCount": 214, "durationSec": 104.2,
+      "wpm": 123,                                                  // words per minute, pauses included
+      "pauses": { "count": 6, "long": 1, "longestSec": 2.4, "totalSec": 9.1 },  // silences ≥ 1 s (long: ≥ 2 s)
+      "fillers": { "count": 9, "words": ["um", "uh", "er"] },
+      "repetitions": { "count": 2, "examples": ["is is"] },
+      "lowConfidence": [{ "word": "thought", "p": 0.41, "at": 12.3 }],   // recogniser unsure: likely unclear
+      "meanConfidence": 0.91
+    }
+  },
+  "missingClips": ["recordings/…/s3-2.webm"]                     // optional
 }
 ```
 

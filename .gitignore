@@ -2,3 +2,5 @@ node_modules/
 .DS_Store
 tmp/
 .superpowers/
+# speaking audio stays on this computer; only Whisper's text/timing is pushed
+recordings/

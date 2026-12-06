@@ -65,6 +65,21 @@ How to grade each section:
   `P` can only be judged indirectly (words the recogniser clearly misheard, e.g. "sheep" for
   "ship"): say so explicitly in the summary and never give P more than LR + 0.5. `rewrite`:
   a band-8 version of their Part 2 answer using their content.
+  **If `answers/speech/<id>.json` exists** (Whisper ran on the learner's real recordings — shape
+  in `docs/schema.md`), use it per question in preference to the browser transcript:
+  - Grade LR/GRA from its `transcript` (it keeps fillers and repetitions the browser drops).
+  - FC from the measures, as evidence, together with coherence and topic development:
+    `wpm` (speech rate including pauses) roughly < 90 slow (FC ≤ 5), 90–110 hesitant (5.5–6),
+    110–140 natural (6.5–7 if pauses and fillers are few), > 140 with few fillers (7.5+);
+    more than ~6 `fillers` per minute or more than one `pauses.long` (≥ 2 s) per minute
+    means noticeable hesitation (FC ≤ 6); `repetitions` and self-corrections lower it too.
+    Quote the numbers in the summary (e.g. "Part 2: 118 wpm, 6 pauses > 1 s, 9 fillers").
+  - P from `lowConfidence` (words the recogniser was unsure of — likely unclear) and
+    `meanConfidence`: put the likely mispronounced words in `corrections` with the British IPA
+    and a tip. ≥ 0.9 mean and few unclear words: P may reach LR + 0.5; unclear words in more
+    than ~5% of the answer: P ≤ 6. It is still indirect — say so, and never give P above 8.
+  - If a question has no entry there (not recorded, or `missingClips`), fall back to the
+    browser transcript for it.
 - A section left empty or plainly not attempted: set `band: null, pct: 0`, `criteria: null`,
   and write "Not attempted" in the summary. (`validate.js` requires band or pct.)
 - `overall.summaryVi`: 2–4 sentences in **Vietnamese**: the main strength, the main weakness,

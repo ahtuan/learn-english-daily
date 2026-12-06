@@ -23,6 +23,12 @@ Nhận xét và band sẽ hiện ở đầu trang bài học (và ở trang **Ti
 - Trên trang bài học, bấm **Kết nối thư mục** và chọn thư mục `english` này. Chrome có thể hỏi lại
   quyền mỗi lần mở — chỉ cần bấm đồng ý.
 - Lần đầu làm bài Nói, Chrome sẽ hỏi quyền dùng micro — chọn Cho phép.
+- **Chấm bài Nói từ ghi âm thật (đã cài trên máy này):** `brew install whisper-cpp ffmpeg` và model
+  `~/.cache/whisper/ggml-small.en.bin` (tải từ huggingface.co/ggerganov/whisper.cpp). Mỗi câu trả lời
+  được ghi âm thật; khi nộp bài, file ghi âm lưu ở `recordings/` (**không bao giờ đẩy lên GitHub**).
+  `./sync.sh` chạy Whisper trên máy bạn và chỉ đẩy lên transcript + số đo (tốc độ nói, số lần ngừng,
+  từ đệm, từ phát âm chưa rõ) ở `answers/speech/`. Thiếu Whisper thì bài vẫn được chấm theo transcript
+  của Chrome.
 - Nếu không kết nối thư mục, nút Nộp bài sẽ tải file `.json` về — chép file đó vào `answers/`.
 
 ## Lịch học

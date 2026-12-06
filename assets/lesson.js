@@ -24,6 +24,7 @@
     return n;
   }
   const countWords = (t) => (t || '').trim().split(/\s+/).filter(Boolean).length;
+  const clipName = (qid, n) => `${qid}-${n}.webm`;
   const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   const storage = {
     get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (_) { return null; } },
@@ -304,11 +305,38 @@
     ta.addEventListener('input', () => { st.transcript = ta.value; save(); });
     const dur = el('span', { class: 'muted dur', text: st.durationSec ? `Đã nói ${mmss(st.durationSec)}` : '' });
     const controls = el('div', { class: 'rec' });
-    const item = el('li', { class: 'speak-item', 'data-qid': id }, el('p', { class: 'prompt', text: prompt }), controls, ta, dur);
+    const clipsBox = el('div', { class: 'clips' });
+    const item = el('li', { class: 'speak-item', 'data-qid': id }, el('p', { class: 'prompt', text: prompt }), controls, ta, clipsBox, dur);
     if (!window.Speech || !window.Speech.isSupported()) {
       controls.append(el('span', { class: 'muted', text: 'Trình duyệt không hỗ trợ nhận giọng nói — hãy gõ câu trả lời.' }));
       return { item, start() {}, stop() {} };
     }
+    // Real audio (kept on this computer; ./sync.sh turns it into text + timing with Whisper).
+    const A = window.AudioClips && window.AudioClips.isSupported() ? window.AudioClips : null;
+    let audioRec = null;
+    const urls = [];
+    async function renderClips() {
+      urls.splice(0).forEach((u) => URL.revokeObjectURL(u));
+      const n = st.clips || 0;
+      const players = [];
+      for (let i = 1; i <= n; i++) {
+        const c = A && await A.get(L.id, id, i).catch(() => null);
+        if (!c) continue;
+        const u = URL.createObjectURL(c.blob);
+        urls.push(u);
+        players.push(el('audio', { controls: '', preload: 'none', src: u, 'aria-label': `Bản ghi ${i}` }));
+      }
+      const redo = n ? el('button', { class: 'btn btn-quiet', type: 'button', text: 'Xoá bản ghi và nói lại' }) : null;
+      if (redo) redo.addEventListener('click', async () => {
+        if (!confirm('Xoá bản ghi âm và transcript của câu này để nói lại?')) return;
+        if (A) await A.remove(L.id, id, n).catch(() => {});
+        st.clips = 0; st.transcript = ''; st.durationSec = 0;
+        ta.value = ''; dur.textContent = '';
+        save(); renderClips();
+      });
+      clipsBox.replaceChildren(...players, ...(redo ? [redo] : []));
+    }
+    renderClips();
     let base = '';
     let rec = null;
     const btn = el('button', { class: 'btn rec-btn', type: 'button', text: 'Ghi âm' });
@@ -329,11 +357,27 @@
         },
       });
       rec.start();
+      if (A) {
+        audioRec = A.createAudioRecorder();
+        audioRec.start().catch((e) => { console.warn('Audio recording unavailable:', e); audioRec = null; });
+      }
       btn.textContent = 'Dừng';
       if (opts && opts.onStart) opts.onStart();
     };
     const stop = () => {
       if (!rec) return;
+      if (audioRec) {
+        const ar = audioRec;
+        audioRec = null;
+        ar.stop().then(async (clip) => {
+          if (!clip || !clip.blob.size) return;
+          const n = (st.clips || 0) + 1;
+          await A.save(L.id, id, n, clip.blob, clip.durationMs);
+          st.clips = n;
+          save();
+          renderClips();
+        }).catch((e) => console.warn('Could not keep the recording:', e));
+      }
       rec.stop();
       st.durationSec += rec.getDurationSec();
       st.transcript = [base, rec.getTranscript()].filter(Boolean).join(' ');
@@ -420,7 +464,11 @@
         let speaking = null;
         if (s.skill === 'speaking') {
           const items = [...b.part1.map((q) => [q.id, 1, q.q]), [b.part2.id, 2, b.part2.cue], ...b.part3.map((q) => [q.id, 3, q.q])];
-          speaking = items.map(([id, part, prompt]) => ({ id, part, prompt, transcript: (state.speaking[id] && state.speaking[id].transcript) || '', durationSec: (state.speaking[id] && state.speaking[id].durationSec) || 0 }));
+          speaking = items.map(([id, part, prompt]) => {
+            const st = state.speaking[id] || {};
+            const audio = Array.from({ length: st.clips || 0 }, (_, i) => `recordings/${L.id}/${clipName(id, i + 1)}`);
+            return { id, part, prompt, transcript: st.transcript || '', durationSec: st.durationSec || 0, audio };
+          });
         }
         return { skill: s.skill, objective, selfReported: sr, writing, speaking };
       }),
@@ -436,12 +484,24 @@
       if (!window.Submit) { msg.textContent = 'Không tải được submit.js.'; return; }
       btn.disabled = true;
       try {
-        const how = await window.Submit.submit(answers);
+        const files = [];
+        for (const sec of answers.sections) {
+          for (const it of sec.speaking || []) {
+            for (let n = 1; n <= it.audio.length; n++) {
+              const c = window.AudioClips && await window.AudioClips.get(L.id, it.id, n).catch(() => null);
+              if (c) files.push({ path: it.audio[n - 1], blob: c.blob });
+            }
+          }
+        }
+        const how = await window.Submit.submit(answers, files);
         clock.pause();
         msg.dataset.ok = 'true';
+        const audioNote = files.length
+          ? (how === 'written' ? ` và ${files.length} bản ghi âm (chỉ lưu trên máy)` : '. Bản ghi âm chỉ lưu được khi đã kết nối thư mục — kết nối rồi nộp lại')
+          : '';
         msg.textContent = how === 'written'
-          ? `Đã lưu answers/${L.id}.json — nhớ chạy ./sync.sh`
-          : `Đã tải file ${L.id}.json — chép vào thư mục answers/ rồi chạy ./sync.sh`;
+          ? `Đã lưu answers/${L.id}.json${audioNote} — nhớ chạy ./sync.sh`
+          : `Đã tải file ${L.id}.json — chép vào thư mục answers/ rồi chạy ./sync.sh${audioNote}`;
       } catch (e) {
         msg.dataset.ok = 'false';
         msg.textContent = `Chưa nộp được: ${e.message}`;
