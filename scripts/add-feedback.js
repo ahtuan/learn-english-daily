@@ -2,7 +2,7 @@
 // Validates a FEEDBACK JSON, writes data/feedback/<id>.js, updates the manifest and progress.
 const fs = require('fs');
 const Core = require('../assets/core.js');
-const { readData, writeData, writeFeedback, parseArgs, paths } = require('./datafile.js');
+const { readData, writeData, writeFeedback, readDeck, writeDeck, readLesson, parseArgs, paths } = require('./datafile.js');
 const { validateFeedback } = require('./validate.js');
 
 const args = parseArgs(process.argv.slice(2));
@@ -51,3 +51,30 @@ if (isAssessment) {
 }
 writeData(P.progress, 'PROGRESS', progress);
 console.log(`graded ${id}`);
+
+// ---------- vocabulary deck ----------
+// Every word taught in a graded (non-assessment) lesson joins the deck, due the next day.
+// Review results move older words through the spaced-repetition schedule.
+const lesson = readLesson(args.root, id);
+const deck = readDeck(args.root);
+const key = (t) => t.trim().toLowerCase();
+const byTerm = new Map(deck.cards.map((c) => [key(c.term), c]));
+let added = 0;
+if (lesson && lesson.type !== 'assessment') {
+  for (const s of lesson.sections) for (const v of s.vocab || []) {
+    if (!byTerm.has(key(v.term))) { byTerm.set(key(v.term), Core.srsNew(v, date, id)); added++; }
+  }
+}
+let reviewed = 0;
+for (const r of fb.vocab || []) {
+  if (r.kind !== 'review') continue;
+  const c = byTerm.get(key(r.term));
+  if (!c) { console.error(`warning: review word "${r.term}" is not in data/vocab.js — ignored`); continue; }
+  byTerm.set(key(r.term), Core.srsRecord(c, { date, ok: r.ok, lessonId: id }));
+  reviewed++;
+}
+if (added || reviewed || fs.existsSync(P.vocab)) {
+  deck.cards = [...byTerm.values()].sort((a, b) => a.learnedOn.localeCompare(b.learnedOn) || a.term.localeCompare(b.term));
+  writeDeck(args.root, deck);
+  console.log(`vocab: ${added} new, ${reviewed} reviewed, ${deck.cards.length} in deck`);
+}

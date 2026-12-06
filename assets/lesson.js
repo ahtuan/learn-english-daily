@@ -33,7 +33,8 @@
 
   // ---------- draft state ----------
   const state = Object.assign({
-    responses: {},      // qid -> string
+    responses: {},      // qid -> string (questions and vocab practice/review items)
+    vocabChecked: {},   // vocab item id -> true once checked
     objective: {},      // skill -> scoreObjective result + band
     selfReported: {},   // skill -> number correct
     writing: {},        // section index -> text
@@ -147,6 +148,14 @@
       if (s.rewrite) box.append(el('details', {}, el('summary', { text: 'Bài viết lại từ bài của bạn' }), el('div', { class: 'rewrite', text: s.rewrite })));
       feedbackBox.append(box);
     }
+    if (fb.vocab && fb.vocab.length) {
+      feedbackBox.append(el('div', { class: 'fb-section' }, el('h3', { text: 'Từ vựng' }),
+        el('ul', { class: 'fb-vocab' }, fb.vocab.map((v) => el('li', { 'data-ok': String(v.ok) },
+          el('strong', { text: `${v.ok ? '✓' : '✗'} ${v.term}` }),
+          el('span', { class: 'muted', text: v.kind === 'review' ? ' ôn lại' : ' từ mới' }),
+          v.comment ? el('span', { class: 'why', text: v.comment }) : null,
+          v.better ? el('span', { class: 'why' }, 'Câu tốt hơn: ', el('em', { text: v.better })) : null)))));
+    }
   }
   function loadFeedback() {
     const s = document.createElement('script');
@@ -163,17 +172,86 @@
   const hasFeedback = () => !!(window.FEEDBACK && window.FEEDBACK[L.id]);
 
   // ---------- shared blocks ----------
+  const sayBtn = (text, label) => el('button', { class: 'say', type: 'button', 'aria-label': label, title: label, onclick: () => speak(text), text: '🔊' });
+  function renderWord(v) {
+    const examples = [v.example, ...(v.examples || [])].filter(Boolean);
+    const extras = [];
+    if (v.collocations && v.collocations.length) extras.push(el('div', { class: 'wf-row' }, el('span', { class: 'wf-label', text: 'Đi với' }),
+      el('span', { class: 'wf-items' }, v.collocations.map((c) => el('span', { class: 'colloc', text: c })))));
+    if (v.family && v.family.length) extras.push(el('div', { class: 'wf-row' }, el('span', { class: 'wf-label', text: 'Họ từ' }),
+      el('span', { class: 'wf-items' }, v.family.map((f) => el('span', { class: 'family' }, el('strong', { text: f.term }), f.pos ? el('span', { class: 'pos', text: ` ${f.pos}` }) : null, f.vi ? el('span', { class: 'muted', text: ` ${f.vi}` }) : null)))));
+    for (const [key, label] of [['phrasal', 'Cụm động từ'], ['idioms', 'Thành ngữ']]) {
+      if (!v[key] || !v[key].length) continue;
+      extras.push(el('div', { class: 'wf-row' }, el('span', { class: 'wf-label', text: label }),
+        el('ul', { class: 'wf-list' }, v[key].map((x) => el('li', {}, el('strong', { text: x.term }), el('span', { class: 'muted', text: ` — ${x.vi}` }),
+          x.example ? el('span', { class: 'ex' }, sayBtn(x.example, 'Nghe câu ví dụ'), x.example) : null)))));
+    }
+    return el('li', { class: 'word' },
+      el('div', { class: 'word-head' }, sayBtn(v.term, `Nghe phát âm ${v.term}`),
+        el('strong', { class: 'word-term', text: v.term }),
+        v.ipa ? el('span', { class: 'ipa', text: v.ipa }) : null, v.pos ? el('span', { class: 'pos', text: v.pos }) : null,
+        el('span', { class: 'vi', text: v.vi })),
+      el('ul', { class: 'word-ex' }, examples.map((x) => el('li', { class: 'ex' }, sayBtn(x, 'Nghe câu ví dụ'), x))),
+      extras,
+      v.note ? el('p', { class: 'word-note', text: v.note }) : null);
+  }
   function renderVocab(vocab) {
     if (!vocab || !vocab.length) return null;
-    return el('div', { class: 'vocab' }, el('h3', { text: 'Từ vựng' }), el('table', {},
-      el('tbody', {}, vocab.map((v) => el('tr', {},
-        el('td', { class: 'term' },
-          el('button', { class: 'say', type: 'button', 'aria-label': `Nghe phát âm ${v.term}`, title: 'Nghe phát âm', onclick: () => speak(v.term), text: '🔊' }),
-          el('strong', { text: v.term }), v.ipa ? el('span', { class: 'ipa', text: ` ${v.ipa}` }) : null,
-          v.pos ? el('span', { class: 'pos', text: ` ${v.pos}` }) : null),
-        el('td', { class: 'vi', text: v.vi }),
-        el('td', { class: 'ex' }, el('button', { class: 'say', type: 'button', 'aria-label': 'Nghe câu ví dụ', onclick: () => speak(v.example), text: '🔊' }), el('span', { text: v.example })))))));
+    return el('div', { class: 'vocab' }, el('h3', { text: `Từ vựng (${vocab.length} từ)` }),
+      el('p', { class: 'muted small', text: 'Đọc to từng ví dụ, để ý từ đi với giới từ / danh từ nào. Học ít mà dùng được, rồi làm phần luyện bên dưới.' }),
+      el('ol', { class: 'words' }, vocab.map(renderWord)));
   }
+
+  // ---------- vocab practice (new words) and review (older words) ----------
+  const TYPE_VI = { cloze: 'Điền từ', wordform: 'Dạng từ', sentence: 'Tự đặt câu' };
+  function stemOf(term) { const t = term.toLowerCase().split(' ')[0]; return t.length > 5 ? t.slice(0, t.length - 2) : t; }
+  function renderVocabItem(item, n) {
+    const cur = state.responses[item.id] || '';
+    const result = el('div', { class: 'result', hidden: true });
+    const li = el('li', { class: 'question vitem', 'data-qid': item.id, 'data-type': item.type },
+      el('p', { class: 'prompt' }, el('span', { class: 'qn', text: `${n}.` }),
+        el('span', {}, el('span', { class: 'vtype', text: TYPE_VI[item.type] }), ' ', item.prompt,
+          item.hint ? el('span', { class: 'muted', text: ` (${item.hint})` }) : null)));
+    if (item.type === 'sentence') {
+      const ta = el('textarea', { class: 'vsentence', rows: 2, spellcheck: 'true', 'aria-label': `Câu ${n}`, placeholder: `Câu của bạn có dùng "${item.term}"…` });
+      ta.value = cur;
+      const tip = el('p', { class: 'vtip muted small', 'aria-live': 'polite' });
+      const upd = () => {
+        state.responses[item.id] = ta.value; save();
+        const t = ta.value.trim();
+        tip.textContent = !t ? '' : t.toLowerCase().includes(stemOf(item.term)) ? 'Có dùng từ — agent sẽ chấm xem dùng đúng chưa.' : `Chưa thấy "${item.term}" (hoặc dạng của nó) trong câu.`;
+      };
+      ta.addEventListener('input', upd);
+      upd();
+      li.append(ta, tip);
+      return li;
+    }
+    const input = el('input', { type: 'text', class: 'completion', 'aria-label': `Câu ${n}`, value: cur, autocomplete: 'off', spellcheck: 'false',
+      oninput: (e) => { state.responses[item.id] = e.target.value; save(); } });
+    const show = () => {
+      const ok = C.isCorrect({ type: 'completion', answer: item.answer }, state.responses[item.id]);
+      li.dataset.correct = String(ok);
+      result.hidden = false;
+      result.replaceChildren(el('strong', { text: ok ? '✓ Đúng' : `✗ Đáp án: ${Array.isArray(item.answer) ? item.answer[0] : item.answer}` }));
+      state.vocabChecked[item.id] = true; save();
+    };
+    li.append(el('div', { class: 'vrow' }, input, el('button', { class: 'btn', type: 'button', text: 'Kiểm tra', onclick: show })), result);
+    if (state.vocabChecked[item.id]) setTimeout(show, 0);
+    return li;
+  }
+  function renderVocabItems(items, title, lead) {
+    if (!items || !items.length) return null;
+    return el('div', { class: 'vpractice' }, title ? el('h3', { text: title }) : null, lead ? el('p', { class: 'muted small', text: lead }) : null,
+      el('ol', { class: 'qlist' }, items.map((it, i) => renderVocabItem(it, i + 1))));
+  }
+  function renderReview(items) {
+    if (!items || !items.length) return null;
+    return el('section', { class: 'lesson-section review', 'data-skill': 'assessment' },
+      el('h2', {}, el('span', { class: 'chip', 'data-skill': 'assessment', text: 'Ôn từ cũ' }), el('span', { class: 'muted', text: ` ${new Set(items.map((x) => x.term)).size} từ đến hạn ôn` })),
+      el('p', { class: 'intro', text: 'Khởi động 5 phút: nhớ lại từ đã học mà không xem lại bài cũ. Nhớ ra được thì từ sẽ quay lại sau lâu hơn (3 → 7 → 14 → 30 → 60 ngày); quên thì ôn lại vào ngày mai.' }),
+      renderVocabItems(items, null, null));
+  }
+
   function renderGrammar(g) {
     if (!g) return null;
     return el('aside', { class: 'grammar' }, el('h3', { text: g.title }), el('p', { text: g.explanationVi }),
@@ -440,16 +518,32 @@
     return el('section', { class: 'lesson-section', 'data-skill': s.skill },
       el('h2', {}, el('span', { class: 'chip', 'data-skill': s.skill, text: SKILL_VI[s.skill] }), L.type === 'assessment' ? el('span', { text: ` Phần ${idx + 1}` }) : null),
       s.intro ? el('p', { class: 'intro', text: s.intro }) : null,
-      renderVocab(s.vocab), renderGrammar(s.grammar), body);
+      renderVocab(s.vocab),
+      renderVocabItems(s.practice, 'Luyện dùng từ', 'Ưu tiên dùng đúng hơn là thuộc nhiều: điền từ, đổi dạng từ, rồi tự đặt câu về chính bạn.'),
+      renderGrammar(s.grammar), body);
   }
 
   // ---------- answers ----------
+  function collectVocab() {
+    const items = [
+      ...(L.review || []).map((it) => ['review', it]),
+      ...L.sections.flatMap((sec) => (sec.practice || []).map((it) => ['practice', it])),
+    ];
+    if (!items.length) return null;
+    return items.map(([kind, it]) => {
+      const given = state.responses[it.id] || '';
+      const auto = it.type !== 'sentence';
+      return { id: it.id, kind, term: it.term, type: it.type, prompt: it.prompt, given,
+        correct: auto ? C.isCorrect({ type: 'completion', answer: it.answer }, given) : null, expected: auto ? it.answer : null };
+    });
+  }
   function collectAnswers() {
     return {
       schemaVersion: 1,
       lessonId: L.id,
       submittedAt: new Date().toISOString(),
       timeSpentSec: state.timeSpentSec,
+      vocab: collectVocab(),
       sections: L.sections.map((s, idx) => {
         const b = s[s.skill];
         let objective = null;
@@ -524,7 +618,7 @@
 
   // ---------- mount ----------
   (document.querySelector('.site-header') || root).after(clock.bar);
-  root.append(renderHeader(), feedbackBox, ...L.sections.map(renderSection), renderSubmit());
+  root.append(renderHeader(), feedbackBox, renderReview(L.review), ...L.sections.map(renderSection), renderSubmit());
   loadFeedback();
   if (window.Submit && window.Submit.mountFolderPill) window.Submit.mountFolderPill(document.getElementById('folder-slot'));
 

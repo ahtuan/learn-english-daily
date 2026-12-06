@@ -125,11 +125,31 @@
     }));
   }
 
+  // ---------- vocabulary deck ----------
+  function vocab() {
+    const cards = (window.VOCAB && window.VOCAB.cards) || [];
+    if (!cards.length) return el('p', { class: 'muted', text: 'Chưa có từ nào. Từ của mỗi bài vào danh sách ôn sau khi bài được chấm, rồi quay lại sau 1, 3, 7, 14, 30, 60 ngày.' });
+    const st = C.srsStats(cards, TODAY);
+    const soon = cards.filter((c) => c.due).sort((a, b) => a.due.localeCompare(b.due)).slice(0, 12);
+    return el('div', {},
+      el('div', { class: 'stats' },
+        el('div', {}, el('span', { class: 'big', text: String(st.total) }), el('span', { class: 'muted', text: 'từ đã học' })),
+        el('div', {}, el('span', { class: 'big', text: String(st.learning) }), el('span', { class: 'muted', text: 'đang học (ôn ≤ 7 ngày)' })),
+        el('div', {}, el('span', { class: 'big', text: String(st.remembering) }), el('span', { class: 'muted', text: 'đang nhớ (14–60 ngày)' })),
+        el('div', {}, el('span', { class: 'big', text: String(st.mastered) }), el('span', { class: 'muted', text: 'đã thuộc' }))),
+      soon.length ? el('table', { class: 'atable' },
+        el('thead', {}, el('tr', {}, el('th', { text: 'Từ' }), el('th', { text: 'Nghĩa' }), el('th', { text: 'Ôn lại' }), el('th', { text: 'Lần quên' }))),
+        el('tbody', {}, soon.map((c) => el('tr', {},
+          el('td', { text: c.term }), el('td', { text: c.vi }),
+          el('td', { text: c.due <= TODAY ? 'hôm nay' : fmt(c.due) }), el('td', { text: String(c.lapses || 0) }))))) : null);
+  }
+
   root.append(
     el('section', { class: 'today' }, el('div', {}, el('div', { class: 'when', text: `Mục tiêu: IELTS ${target.toFixed(1)} mỗi kỹ năng` }), el('h1', { text: 'Tiến độ' }))),
     cards(),
     el('h2', { class: 'sec', text: 'Band qua các lần đánh giá' }), chart(),
     stats(),
+    el('h2', { class: 'sec', text: 'Từ vựng — lịch ôn' }), vocab(),
     el('h2', { class: 'sec', text: 'Các lần đánh giá' }), assessmentsTable() || el('p', { class: 'muted', text: 'Chưa có.' }),
     el('h2', { class: 'sec', text: 'Nhận xét gần đây' }), recentFeedback());
 })();

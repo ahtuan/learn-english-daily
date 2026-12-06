@@ -49,9 +49,27 @@ const paths = (root) => ({
   plan: path.join(root, 'data', 'plan.js'),
   progress: path.join(root, 'data', 'progress.js'),
   lessons: path.join(root, 'data', 'lessons.js'),
+  vocab: path.join(root, 'data', 'vocab.js'),
   answers: path.join(root, 'answers'),
   template: path.join(root, 'templates', 'lesson.html'),
   lessonFile: (id) => path.join(root, 'lessons', `${id}.html`),
 });
 
-module.exports = { toJson, serialize, readData, writeData, readFeedback, writeFeedback, parseArgs, paths };
+// The spaced-repetition deck; an empty one when the file does not exist yet.
+function readDeck(root) {
+  const file = paths(root).vocab;
+  return fs.existsSync(file) ? readData(file, 'VOCAB') : { schemaVersion: 1, cards: [] };
+}
+const writeDeck = (root, deck) => writeData(paths(root).vocab, 'VOCAB', deck);
+// window.LESSON from a rendered lesson page, or null.
+function readLesson(root, id) {
+  const file = paths(root).lessonFile(id);
+  if (!fs.existsSync(file)) return null;
+  const line = fs.readFileSync(file, 'utf8').split('\n').find((l) => l.includes('window.LESSON = '));
+  if (!line) return null;
+  const sandbox = { window: {} };
+  vm.runInNewContext(line.replace(/^\s*<script>/, '').replace(/<\/script>\s*$/, ''), sandbox);
+  return sandbox.window.LESSON || null;
+}
+
+module.exports = { readDeck, writeDeck, readLesson, toJson, serialize, readData, writeData, readFeedback, writeFeedback, parseArgs, paths };

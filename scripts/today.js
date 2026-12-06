@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const Core = require('../assets/core.js');
-const { readData, readFeedback, parseArgs, paths } = require('./datafile.js');
+const { readData, readFeedback, readDeck, parseArgs, paths } = require('./datafile.js');
 
 const args = parseArgs(process.argv.slice(2));
 const P = paths(args.root);
@@ -34,4 +34,10 @@ console.log(JSON.stringify({
   targetBand,
   lessonExists: today.id ? fs.existsSync(P.lessonFile(today.id)) : false,
   pendingGrading,
+  // Words to review in today's lesson (spaced repetition), most overdue and weakest first.
+  vocabDue: Core.srsDue(readDeck(args.root).cards, date, 8)
+    .map((c) => ({ term: c.term, pos: c.pos, vi: c.vi, example: c.example, box: c.box, lapses: c.lapses, due: c.due })),
+  vocabStats: Core.srsStats(readDeck(args.root).cards, date),
+  // Every word already taught: do not teach these again as new words.
+  knownTerms: readDeck(args.root).cards.map((c) => c.term),
 }, null, 2));

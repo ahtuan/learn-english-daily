@@ -150,7 +150,48 @@
     return `${sec < 0 ? '+' : ''}${Math.floor(a / 60)}:${String(a % 60).padStart(2, '0')}`;
   }
 
+  // ---------- vocabulary spaced repetition (Leitner boxes) ----------
+  // Box 0 = just learned / just forgotten (review tomorrow). Each correct recall moves the card up
+  // one box and waits longer; box 6 = mastered (no more reviews). A miss sends it back to box 0.
+  const SRS_DAYS = [1, 3, 7, 14, 30, 60];
+  const SRS_MASTERED = SRS_DAYS.length;
+  function srsReplay(card) {
+    let box = 0;
+    let due = addDays(card.learnedOn, SRS_DAYS[0]);
+    let lapses = 0;
+    for (const r of card.reviews) {
+      if (r.ok) box = Math.min(box + 1, SRS_MASTERED); else { box = 0; lapses++; }
+      due = box >= SRS_MASTERED ? null : addDays(r.date, SRS_DAYS[box]);
+    }
+    return Object.assign({}, card, { box, due, lapses });
+  }
+  function srsNew(word, learnedOn, lessonId) {
+    const card = { term: word.term, pos: word.pos || null, ipa: word.ipa || null, vi: word.vi, example: word.example, lessonId, learnedOn, reviews: [] };
+    return srsReplay(card);
+  }
+  // review: { date, ok, lessonId }. A second review from the same lesson replaces the first.
+  function srsRecord(card, review) {
+    const reviews = card.reviews.filter((r) => r.lessonId !== review.lessonId).concat([review])
+      .sort((a, b) => a.date.localeCompare(b.date));
+    return srsReplay(Object.assign({}, card, { reviews }));
+  }
+  function srsDue(cards, date, limit) {
+    return cards.filter((c) => c.due && c.due <= date)
+      .sort((a, b) => a.due.localeCompare(b.due) || a.box - b.box || a.term.localeCompare(b.term))
+      .slice(0, limit == null ? Infinity : limit);
+  }
+  function srsStats(cards, date) {
+    return {
+      total: cards.length,
+      learning: cards.filter((c) => c.box <= 2).length,
+      remembering: cards.filter((c) => c.box > 2 && c.box < SRS_MASTERED).length,
+      mastered: cards.filter((c) => c.box >= SRS_MASTERED).length,
+      due: cards.filter((c) => c.due && c.due <= date).length,
+    };
+  }
+
   return {
+    SRS_DAYS, srsNew, srsRecord, srsDue, srsStats,
     timerNew, timerStart, timerPause, timerRead, formatClock,
     SKILLS, todayLocal, weekdayOf, addDays, daysBetween, weakestSkill, planForDate,
     normalizeAnswer, isCorrect, scoreObjective, rawToBand,

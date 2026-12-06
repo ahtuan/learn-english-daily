@@ -4,6 +4,8 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const LEVELS = ['easy', 'medium', 'hard'];
 const QTYPES = ['tfng', 'mcq', 'completion', 'matching'];
 const TFNG = ['true', 'false', 'not given'];
+const VTYPES = ['cloze', 'wordform', 'sentence'];   // cloze/wordform are auto-checked; sentence is graded by the agent
+const VKINDS = ['practice', 'review'];
 
 const isStr = (v) => typeof v === 'string' && v.trim() !== '';
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
@@ -32,12 +34,41 @@ function validateQuestions(qs, where, errs, ids) {
   });
 }
 
+// Practice (this lesson's words) and review (older words from data/vocab.js) items.
+function validateVocabItems(items, where, errs, ids, terms) {
+  if (items == null) return;
+  if (!Array.isArray(items)) return errs.push(`${where} must be an array`);
+  items.forEach((v, i) => {
+    const w = `${where}[${i}]`;
+    if (!isStr(v.id)) errs.push(`${w}.id missing`);
+    else if (ids.has(v.id)) errs.push(`${w}.id "${v.id}" duplicated`);
+    else ids.add(v.id);
+    if (!isStr(v.term)) errs.push(`${w}.term missing`);
+    else if (terms && !terms.has(v.term.toLowerCase())) errs.push(`${w}.term "${v.term}" is not in this section's vocab`);
+    if (!VTYPES.includes(v.type)) errs.push(`${w}.type must be ${VTYPES.join('|')}`);
+    if (!isStr(v.prompt)) errs.push(`${w}.prompt missing`);
+    if (v.type === 'cloze' || v.type === 'wordform') {
+      const a = Array.isArray(v.answer) ? v.answer : [v.answer];
+      if (v.answer == null || a.length === 0 || !a.every(isStr)) errs.push(`${w}.answer missing`);
+    }
+  });
+}
+
+function validateWord(v, w, errs) {
+  ['term', 'vi', 'example'].forEach((k) => { if (!isStr(v[k])) errs.push(`${w}.${k} missing`); });
+  for (const k of ['examples', 'collocations']) if (v[k] != null && !(Array.isArray(v[k]) && v[k].every(isStr))) errs.push(`${w}.${k} must be an array of strings`);
+  if (v.family != null && !(Array.isArray(v.family) && v.family.every((f) => f && isStr(f.term)))) errs.push(`${w}.family items need term`);
+  for (const k of ['phrasal', 'idioms']) {
+    if (v[k] != null && !(Array.isArray(v[k]) && v[k].every((x) => x && isStr(x.term) && isStr(x.vi)))) errs.push(`${w}.${k} items need term and vi`);
+  }
+}
+
 function validateSection(s, i, errs, ids) {
   const w = `sections[${i}]`;
   if (!SKILLS.includes(s.skill)) return errs.push(`${w}.skill invalid: ${s.skill}`);
   if (typeof s.intro !== 'string') errs.push(`${w}.intro missing`);
   if (!Array.isArray(s.vocab)) errs.push(`${w}.vocab must be an array`);
-  else s.vocab.forEach((v, j) => ['term', 'vi', 'example'].forEach((k) => { if (!isStr(v[k])) errs.push(`${w}.vocab[${j}].${k} missing`); }));
+  else s.vocab.forEach((v, j) => validateWord(v || {}, `${w}.vocab[${j}]`, errs));
   if (s.grammar != null && (!isStr(s.grammar.title) || !isStr(s.grammar.explanationVi))) errs.push(`${w}.grammar needs title and explanationVi`);
   const b = s[s.skill];
   if (!b || typeof b !== 'object') return errs.push(`${w}.${s.skill} body missing`);
@@ -64,6 +95,10 @@ function validateSection(s, i, errs, ids) {
     else if (ids.has(b.part2.id)) errs.push(`${bw}.part2 id duplicated`); else ids.add(b.part2.id);
   }
 }
+function validatePractice(s, i, errs, ids) {
+  const terms = new Set((Array.isArray(s.vocab) ? s.vocab : []).filter((v) => v && isStr(v.term)).map((v) => v.term.toLowerCase()));
+  validateVocabItems(s.practice, `sections[${i}].practice`, errs, ids, terms);
+}
 
 function validateLesson(l) {
   const errs = [];
@@ -79,6 +114,8 @@ function validateLesson(l) {
     if (l.type === 'lesson' && l.sections.length !== 1) errs.push('a lesson has exactly 1 section');
     const ids = new Set();
     l.sections.forEach((s, i) => validateSection(s, i, errs, ids));
+    l.sections.forEach((s, i) => validatePractice(s, i, errs, ids));
+    validateVocabItems(l.review, 'review', errs, ids, null);
   }
   if (l.id !== expectedId(l)) errs.push(`id must be ${expectedId(l)}`);
   return errs;
@@ -99,6 +136,14 @@ function validateFeedback(f) {
     if (s.band == null && s.pct == null) errs.push(`sections[${i}] needs band or pct`);
     if (!Array.isArray(s.corrections)) errs.push(`sections[${i}].corrections must be an array`);
   });
+  if (f.vocab != null) {
+    if (!Array.isArray(f.vocab)) errs.push('vocab must be an array');
+    else f.vocab.forEach((v, i) => {
+      if (!v || !isStr(v.term)) errs.push(`vocab[${i}].term missing`);
+      if (!v || !VKINDS.includes(v.kind)) errs.push(`vocab[${i}].kind must be practice|review`);
+      if (!v || typeof v.ok !== 'boolean') errs.push(`vocab[${i}].ok must be true|false`);
+    });
+  }
   return errs;
 }
 

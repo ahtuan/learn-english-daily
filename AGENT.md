@@ -30,7 +30,8 @@ node scripts/today.js
 ```
 
 It prints `date`, `plan` (`{kind:'none'}`, a lesson `{skill,id}`, or an assessment
-`{part,baseline,skills,id}`), `levels`, `targetBand`, `lessonExists` and `pendingGrading`.
+`{part,baseline,skills,id}`), `levels`, `targetBand`, `lessonExists`, `pendingGrading`, and for
+vocabulary: `vocabDue` (words to review today), `vocabStats` and `knownTerms` (everything taught so far).
 
 ### 2. Grade every id in `pendingGrading` (even on weekends / when no lesson is due)
 
@@ -80,6 +81,14 @@ How to grade each section:
     than ~5% of the answer: P ≤ 6. It is still indirect — say so, and never give P above 8.
   - If a question has no entry there (not recorded, or `missingClips`), fall back to the
     browser transcript for it.
+- **Vocabulary (`answers.vocab`)**: add a top-level `vocab` array to the feedback with one entry
+  per word the learner attempted: `{term, kind, ok, comment, better}`. A word is `ok` only if
+  every attempted item for it is right — auto-checked items (`correct`) plus your judgement of
+  `sentence` items: right meaning, right word form, natural collocation and grammar around it.
+  `comment` in Vietnamese says exactly what was wrong (or right); for a sentence, put a corrected,
+  more natural version in `better` that keeps their idea. Leave out words the learner left blank
+  (they stay due and come back next lesson). Review results drive the spaced-repetition schedule,
+  so judge honestly: a sentence that uses the word with the wrong meaning is `ok: false`.
 - A section left empty or plainly not attempted: set `band: null, pct: 0`, `criteria: null`,
   and write "Not attempted" in the summary. (`validate.js` requires band or pct.)
 - `overall.summaryVi`: 2–4 sentences in **Vietnamese**: the main strength, the main weakness,
@@ -121,8 +130,22 @@ Common fields: `schemaVersion: 1`, `id` and `date` from `plan`, `type`, `part` (
 (listening 35, reading 45, writing task1 35 / task2 55, speaking 30, assessments 60),
 `focus` (one line, Vietnamese or English). Each section has:
 - `intro` (Vietnamese, 1–3 sentences: what to do and why it matters for IELTS),
-- `vocab`: 8–12 items at the target band, useful for this topic and reusable in IELTS
-  (`term`, `ipa` (British), `pos`, `vi`, `example` — an original sentence),
+- `vocab`: **6–8 words** at the target band, useful for this topic and reusable in IELTS
+  speaking/writing. Depth over quantity: the learner must be able to *use* each word. Never
+  repeat a word from `knownTerms` as new vocab. Each word has `term`, `ipa` (British), `pos`,
+  `vi`, `example`, plus `examples` (2 more original sentences: one IELTS-writing style, one
+  natural speaking style about everyday life), `collocations` (2–4 real, common ones),
+  `family` (other word forms, with `pos` and `vi`), `phrasal` and `idioms` (0–2 each, only
+  genuinely related and still in common use — never forced), and `note` (Vietnamese: the
+  typical Vietnamese learner's mistake, register, or grammar pattern, e.g. preposition).
+- `practice`: 2 items per word — mostly `cloze` / `wordform` (a new context, not the example
+  sentence; `wordform` must need a different form) — then 3–4 `sentence` tasks where the
+  learner writes about their own life/opinions with a word (prompt in Vietnamese).
+- `review` (top level, lessons only — not assessments): if `vocabDue` is non-empty, one item per
+  due word, in a **new context** (never the original example): `cloze` with the first letter
+  given and `hint` = Vietnamese meaning, or `wordform`; for words with `lapses ≥ 1` or `box ≥ 3`,
+  use `sentence` instead (produce, don't just recognise). Ids `rv1…`. Only words from `vocabDue`.
+  The review and practice take about 10 minutes of the lesson time — keep the rest proportional.
 - `grammar`: one point that serves this skill (`explanationVi` in Vietnamese, 2–4 examples),
   or `null` for assessments.
 

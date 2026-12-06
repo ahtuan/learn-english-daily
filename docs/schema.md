@@ -25,7 +25,8 @@ The agent writes this as JSON. `node scripts/add-lesson.js <file.json>` renders 
   "cefr": "B2",
   "minutes": 45,
   "focus": "Matching headings + T/F/NG",
-  "sections": [ /* Section; a lesson has exactly 1, an assessment has 2 */ ]
+  "sections": [ /* Section; a lesson has exactly 1, an assessment has 2 */ ],
+  "review": [ /* VocabItem: older words due for review (from today.js vocabDue); optional, omit on assessments */ ]
 }
 ```
 
@@ -35,11 +36,44 @@ The agent writes this as JSON. `node scripts/add-lesson.js <file.json>` renders 
 {
   "skill": "reading",
   "intro": "Plain text. Why this matters, how to approach it.",
-  "vocab": [{ "term": "mitigate", "ipa": "/ˈmɪtɪɡeɪt/", "pos": "verb", "vi": "giảm nhẹ", "example": "Trees mitigate heat." }],
+  "vocab": [Word],
+  "practice": [VocabItem],          // optional: makes the learner USE this section's words
   "grammar": { "title": "Passive with modal verbs", "explanationVi": "…", "examples": ["…"] },   // or null
   "reading":   { /* Body for this skill, key = skill id */ }
 }
 ```
+
+### Word
+
+Required: `term`, `vi`, `example`. Everything else is optional but expected in lessons.
+
+```json
+{
+  "term": "mitigate", "ipa": "/ˈmɪtɪɡeɪt/", "pos": "verb", "vi": "giảm nhẹ",
+  "example": "Planting street trees can mitigate the urban heat island effect.",
+  "examples": ["Many cities try to mitigate flood risk by restoring wetlands.",
+               "Personally, I think working from home helps mitigate traffic congestion."],
+  "collocations": ["mitigate the impact of", "mitigate risks"],
+  "family": [{ "term": "mitigation", "pos": "noun", "vi": "sự giảm nhẹ" }],
+  "phrasal": [{ "term": "cut down on", "vi": "cắt giảm", "example": "Households can cut down on energy use." }],
+  "idioms": [{ "term": "nip something in the bud", "vi": "ngăn từ trong trứng nước", "example": "…" }],
+  "note": "Vietnamese: common mistake / register / grammar pattern (mitigate + problem, never + person)."
+}
+```
+
+### VocabItem (practice and review)
+
+```json
+{ "id": "v1", "term": "mitigate", "type": "cloze", "prompt": "Green roofs can ___ the effects of heat.", "answer": "mitigate", "hint": "giảm nhẹ" }
+```
+
+- `type`: `cloze` (fill the word, any form) and `wordform` (prompt gives the base word in capitals,
+  learner writes the right form) need `answer` (string or array of accepted strings) and are checked
+  in the browser like completion questions. `sentence`: the learner writes their own sentence using
+  the word; no `answer`, the agent grades it.
+- `id` unique within the lesson (practice `v1…`, review `rv1…`). `hint` optional (Vietnamese meaning).
+- Practice `term` must be one of the section's `vocab` terms. Review `term` must be in `data/vocab.js`
+  (`add-lesson.js` refuses otherwise).
 
 All text is plain text. Pages render it with `textContent`, so HTML tags show literally. The only
 exception is `writing.visual`.
@@ -75,6 +109,8 @@ exception is `writing.visual`.
   "lessonId": "2026-12-09-writing",
   "submittedAt": "2026-12-09T01:20:00.000Z",
   "timeSpentSec": 2700,
+  "vocab": [{ "id": "v1", "kind": "practice", "term": "mitigate", "type": "cloze", "prompt": "…", "given": "mitigate",
+              "correct": true, "expected": "mitigate" }],   // or null; kind practice|review; correct/expected null for "sentence"
   "sections": [{
     "skill": "writing",
     "objective": { "correct": 9, "total": 13, "band": 6.5, "items": [{ "id", "given", "correct", "expected" }] } ,  // or null
@@ -138,15 +174,27 @@ The agent writes the JSON and runs `node scripts/add-feedback.js <file.json>`.
     "corrections": [{ "original": "…", "better": "…", "why": "…" }],
     "vocabUpgrades": [{ "from": "good", "to": "beneficial" }],
     "rewrite": "…"                                                // or null
-  }]
+  }],
+  "vocab": [{ "term": "mitigate", "kind": "practice", "ok": true,      // optional; one entry per word attempted
+              "comment": "Vietnamese: what was right/wrong", "better": "a corrected or more natural sentence" }]
 }
 ```
+
+`add-feedback.js` puts every word of a graded (non-assessment) lesson into `data/vocab.js`, and applies
+`kind: "review"` results to the spaced-repetition schedule (`ok: false` → back to tomorrow).
 
 ## LESSONS manifest — `data/lessons.js` (`window.LESSONS`)
 
 `[{ "id", "date", "type", "skill", "part", "title", "band", "minutes", "summary", "file", "gradedAt" }]`,
 sorted by date. For assessments, `skill` is `"assessment"`. `file` is `lessons/<id>.html`.
 `summary` comes from `focus`.
+
+## VOCAB deck — `data/vocab.js` (`window.VOCAB`, written only by `add-feedback.js`)
+
+`{ schemaVersion: 1, cards: [{ term, pos, ipa, vi, example, lessonId, learnedOn, reviews: [{ date, ok, lessonId }],
+box, due, lapses }] }`. `box`/`due`/`lapses` are recomputed from `reviews` (`Core.srsRecord`): a new word is
+due the day after it was learned; each correct review waits 3, 7, 14, 30, 60 days; then it is mastered
+(`box: 6`, `due: null`); a miss sends it back to box 0 (due tomorrow). `today.js` prints `vocabDue`.
 
 ## PROGRESS — `data/progress.js` (`window.PROGRESS`)
 
