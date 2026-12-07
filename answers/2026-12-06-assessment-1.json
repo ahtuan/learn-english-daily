@@ -1,0 +1,204 @@
+{
+  "schemaVersion": 1,
+  "lessonId": "2026-12-06-assessment-1",
+  "submittedAt": "2026-12-07T05:04:15.186Z",
+  "timeSpentSec": 9260,
+  "vocab": null,
+  "sections": [
+    {
+      "skill": "listening",
+      "objective": {
+        "correct": 5,
+        "total": 11,
+        "items": [
+          {
+            "id": "l1",
+            "given": "",
+            "correct": false,
+            "expected": [
+              "10,000",
+              "10000",
+              "ten thousand"
+            ]
+          },
+          {
+            "id": "l2",
+            "given": "200",
+            "correct": false,
+            "expected": "100"
+          },
+          {
+            "id": "l3",
+            "given": "240",
+            "correct": false,
+            "expected": [
+              "1,000",
+              "1000",
+              "one thousand",
+              "a thousand"
+            ]
+          },
+          {
+            "id": "l4",
+            "given": "False",
+            "correct": true,
+            "expected": "false"
+          },
+          {
+            "id": "l5",
+            "given": "question",
+            "correct": false,
+            "expected": [
+              "blog"
+            ]
+          },
+          {
+            "id": "l6",
+            "given": "False",
+            "correct": true,
+            "expected": "false"
+          },
+          {
+            "id": "l7",
+            "given": "To collect Dr Stewart's data",
+            "correct": false,
+            "expected": "To prove Dr Stewart wrong"
+          },
+          {
+            "id": "l8",
+            "given": "500",
+            "correct": true,
+            "expected": "500"
+          },
+          {
+            "id": "l9",
+            "given": "reply",
+            "correct": true,
+            "expected": [
+              "reply"
+            ]
+          },
+          {
+            "id": "l10",
+            "given": "85",
+            "correct": true,
+            "expected": [
+              "85",
+              "eighty-five",
+              "eighty five"
+            ]
+          },
+          {
+            "id": "l11",
+            "given": "Not Given",
+            "correct": false,
+            "expected": "true"
+          }
+        ],
+        "band": 5.5
+      },
+      "selfReported": null,
+      "writing": null,
+      "speaking": null
+    },
+    {
+      "skill": "reading",
+      "objective": {
+        "correct": 5,
+        "total": 13,
+        "items": [
+          {
+            "id": "r1",
+            "given": "Shaping the city to let it breathe",
+            "correct": false,
+            "expected": "The physical origins of urban heat"
+          },
+          {
+            "id": "r2",
+            "given": "A problem that costs lives and money",
+            "correct": true,
+            "expected": "A problem that costs lives and money"
+          },
+          {
+            "id": "r3",
+            "given": "True",
+            "correct": true,
+            "expected": "true"
+          },
+          {
+            "id": "r4",
+            "given": "canyons",
+            "correct": true,
+            "expected": [
+              "canyons"
+            ]
+          },
+          {
+            "id": "r5",
+            "given": "Nature's air conditioner and its limitations",
+            "correct": true,
+            "expected": "Nature's air conditioner and its limitations"
+          },
+          {
+            "id": "r6",
+            "given": "The physical origins of urban heat",
+            "correct": false,
+            "expected": "Making surfaces work harder"
+          },
+          {
+            "id": "r7",
+            "given": "False",
+            "correct": true,
+            "expected": "false"
+          },
+          {
+            "id": "r8",
+            "given": "",
+            "correct": false,
+            "expected": [
+              "evapotranspiration"
+            ]
+          },
+          {
+            "id": "r9",
+            "given": "",
+            "correct": false,
+            "expected": [
+              "albedo"
+            ]
+          },
+          {
+            "id": "r10",
+            "given": "",
+            "correct": false,
+            "expected": "Shaping the city to let it breathe"
+          },
+          {
+            "id": "r11",
+            "given": "",
+            "correct": false,
+            "expected": "not given"
+          },
+          {
+            "id": "r12",
+            "given": "",
+            "correct": false,
+            "expected": "not given"
+          },
+          {
+            "id": "r13",
+            "given": "",
+            "correct": false,
+            "expected": [
+              "reflective"
+            ]
+          }
+        ],
+        "band": 5
+      },
+      "selfReported": null,
+      "writing": null,
+      "speaking": null
+    }
+  ]
+}
