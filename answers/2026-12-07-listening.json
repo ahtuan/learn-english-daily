@@ -1,0 +1,217 @@
+{
+  "schemaVersion": 1,
+  "lessonId": "2026-12-07-listening",
+  "submittedAt": "2026-12-07T13:31:33.740Z",
+  "timeSpentSec": 970,
+  "vocab": [
+    {
+      "id": "v1",
+      "kind": "practice",
+      "term": "agenda",
+      "type": "cloze",
+      "prompt": "The meeting ran over because there were too many items on the ___.",
+      "given": "agenda",
+      "correct": true,
+      "expected": "agenda"
+    },
+    {
+      "id": "v2",
+      "kind": "practice",
+      "term": "productive",
+      "type": "wordform",
+      "prompt": "A good chair keeps the discussion focused and ___. (PRODUCT)",
+      "given": "productive",
+      "correct": true,
+      "expected": "productive"
+    },
+    {
+      "id": "v3",
+      "kind": "practice",
+      "term": "interrupt",
+      "type": "cloze",
+      "prompt": "Please do not ___ me while I am explaining the plan.",
+      "given": "interrupt",
+      "correct": true,
+      "expected": "interrupt"
+    },
+    {
+      "id": "v4",
+      "kind": "practice",
+      "term": "distraction",
+      "type": "wordform",
+      "prompt": "Mobile phones are a serious ___ for drivers. (DISTRACT)",
+      "given": "distraction",
+      "correct": true,
+      "expected": "distraction"
+    },
+    {
+      "id": "v5",
+      "kind": "practice",
+      "term": "contribute",
+      "type": "cloze",
+      "prompt": "Every team member should ___ at least one idea to the project.",
+      "given": "contribute",
+      "correct": true,
+      "expected": "contribute"
+    },
+    {
+      "id": "v6",
+      "kind": "practice",
+      "term": "reluctant",
+      "type": "wordform",
+      "prompt": "Employees often show great ___ to challenge their boss. (RELUCTANT)",
+      "given": "reluctant",
+      "correct": false,
+      "expected": "reluctance"
+    },
+    {
+      "id": "v7",
+      "kind": "practice",
+      "term": "concise",
+      "type": "cloze",
+      "prompt": "Your email is too long. Try to make it more c___.",
+      "given": "consise",
+      "correct": false,
+      "expected": "concise"
+    },
+    {
+      "id": "v8",
+      "kind": "practice",
+      "term": "tackle",
+      "type": "cloze",
+      "prompt": "Cities need to ___ air pollution before it harms public health.",
+      "given": "tackle",
+      "correct": true,
+      "expected": "tackle"
+    },
+    {
+      "id": "v9",
+      "kind": "practice",
+      "term": "agenda",
+      "type": "cloze",
+      "prompt": "The CEO set the ___ for the whole conference: sustainability.",
+      "given": "agenda",
+      "correct": true,
+      "expected": "agenda"
+    },
+    {
+      "id": "v10",
+      "kind": "practice",
+      "term": "productive",
+      "type": "cloze",
+      "prompt": "Short, focused meetings are far more ___ than long ones.",
+      "given": "productive",
+      "correct": true,
+      "expected": "productive"
+    },
+    {
+      "id": "v11",
+      "kind": "practice",
+      "term": "interrupt",
+      "type": "wordform",
+      "prompt": "There was an ___ in the power supply during the call. (INTERRUPT)",
+      "given": "interruption",
+      "correct": true,
+      "expected": "interruption"
+    },
+    {
+      "id": "v12",
+      "kind": "practice",
+      "term": "distraction",
+      "type": "cloze",
+      "prompt": "I get easily d___ when the TV is on while I study.",
+      "given": "distraction",
+      "correct": false,
+      "expected": "distracted"
+    },
+    {
+      "id": "v13",
+      "kind": "practice",
+      "term": "contribute",
+      "type": "wordform",
+      "prompt": "Her ___ to the research was widely praised. (CONTRIBUTE)",
+      "given": "contribution",
+      "correct": true,
+      "expected": "contribution"
+    },
+    {
+      "id": "v14",
+      "kind": "practice",
+      "term": "reluctant",
+      "type": "cloze",
+      "prompt": "He agreed r___ after a long discussion.",
+      "given": "reluctant ",
+      "correct": false,
+      "expected": "reluctantly"
+    },
+    {
+      "id": "v15",
+      "kind": "practice",
+      "term": "concise",
+      "type": "wordform",
+      "prompt": "The manager praised her for the ___ of her report. (CONCISE)",
+      "given": "concision",
+      "correct": false,
+      "expected": "conciseness"
+    },
+    {
+      "id": "v16",
+      "kind": "practice",
+      "term": "tackle",
+      "type": "cloze",
+      "prompt": "The council plans to ___ the housing shortage head-on.",
+      "given": "tackle",
+      "correct": true,
+      "expected": "tackle"
+    },
+    {
+      "id": "v17",
+      "kind": "practice",
+      "term": "agenda",
+      "type": "sentence",
+      "prompt": "Viết 1–2 câu về một cuộc họp hoặc buổi học nhóm của bạn, dùng 'agenda' hoặc 'productive'.",
+      "given": "Yesterday I sent the email to my team and book a meeting. The agenda of that meeting is solve the problem of current application and make it more productive discussion. ",
+      "correct": null,
+      "expected": null
+    },
+    {
+      "id": "v18",
+      "kind": "practice",
+      "term": "distraction",
+      "type": "sentence",
+      "prompt": "Viết một câu nói điều gì thường làm bạn xao nhãng khi học, dùng 'distraction'.",
+      "given": "When I try to learn somethings like english or programming language, the phone next to me can be one of distraction",
+      "correct": null,
+      "expected": null
+    },
+    {
+      "id": "v19",
+      "kind": "practice",
+      "term": "reluctant",
+      "type": "sentence",
+      "prompt": "Viết một câu về việc bạn miễn cưỡng làm gì đó, dùng 'reluctant to'.",
+      "given": "I dont like the current weather so much but I need to reluctant to get familliar with it.",
+      "correct": null,
+      "expected": null
+    },
+    {
+      "id": "v20",
+      "kind": "practice",
+      "term": "tackle",
+      "type": "sentence",
+      "prompt": "Viết một câu nêu vấn đề xã hội mà chính phủ nên giải quyết, dùng 'tackle'.",
+      "given": "In the next few years, the government must to tackle the traffic jam and enhance the traffic instruction ",
+      "correct": null,
+      "expected": null
+    }
+  ],
+  "sections": [
+    {
+      "skill": "listening",
+      "objective": null,
+      "selfReported": null,
+      "writing": null,
+      "speaking": null
+    }
+  ]
+}
