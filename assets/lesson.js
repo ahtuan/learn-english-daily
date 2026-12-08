@@ -4,6 +4,8 @@
   const L = window.LESSON;
   const root = document.getElementById('lesson');
   if (!L || !root) return;
+  // Lesson pages rendered before the theme switch existed don't load theme.js in <head>.
+  if (!window.Theme) document.head.append(Object.assign(document.createElement('script'), { src: '../assets/theme.js' }));
 
   const SKILL_VI = { listening: 'Nghe', reading: 'Đọc', writing: 'Viết', speaking: 'Nói' };
   const LEVEL_VI = { easy: 'Dễ', medium: 'Vừa', hard: 'Khó' };
@@ -287,6 +289,15 @@
       const qs = questions.filter((q) => q.level === level);
       if (!qs.length) continue;
       box.append(el('h4', { class: 'level', text: LEVEL_VI[level] }), el('ol', { class: 'qlist' }, qs.map((q) => renderQuestion(q, ++n))));
+    }
+    // Paper can't open a dropdown: print each distinct matching option list once, above the questions.
+    const seen = new Set();
+    for (const q of questions.filter((x) => x.type === 'matching')) {
+      const k = JSON.stringify(q.options);
+      if (seen.has(k)) continue;
+      seen.add(k);
+      box.prepend(el('div', { class: 'print-only print-options' }, el('p', { class: 'task-label', text: 'Lựa chọn cho câu nối (chọn từ danh sách)' }),
+        el('ul', {}, q.options.map((o) => el('li', { text: o })))));
     }
     const summary = el('p', { class: 'score', 'aria-live': 'polite' });
     const btn = el('button', { class: 'btn', type: 'button', text: 'Kiểm tra', onclick: () => { check(questions, skill, box, summary); } });

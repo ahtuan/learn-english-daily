@@ -61,8 +61,12 @@
   --dur-short: 140ms; --dur-med: 260ms; --dur-long: 700ms;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
+/* Dark: assets/theme.js sets data-theme on <html> from the learner's choice
+ * (Tự động follows the device). Screen only, so printing is always light. */
+:root { color-scheme: light; }
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
     --color-paper:   oklch(20.5% 0.045 266);
     --color-paper-2: oklch(24.5% 0.05 266);
     --color-surface: oklch(23.5% 0.05 266);
