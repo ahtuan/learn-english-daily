@@ -1,0 +1,380 @@
+{
+  "schemaVersion": 1,
+  "lessonId": "2026-12-08-reading",
+  "submittedAt": "2026-12-08T15:22:16.551Z",
+  "timeSpentSec": 2670,
+  "vocab": [
+    {
+      "id": "rv1",
+      "kind": "review",
+      "term": "agenda",
+      "type": "cloze",
+      "prompt": "The first item on the ___ for tomorrow's meeting is the budget.",
+      "given": "agenda",
+      "correct": true,
+      "expected": "agenda"
+    },
+    {
+      "id": "rv2",
+      "kind": "review",
+      "term": "concise",
+      "type": "cloze",
+      "prompt": "Please keep your summary short and c___.",
+      "given": "concise",
+      "correct": true,
+      "expected": "concise"
+    },
+    {
+      "id": "rv3",
+      "kind": "review",
+      "term": "contribute",
+      "type": "wordform",
+      "prompt": "Every student made a valuable ___ to the discussion. (CONTRIBUTE)",
+      "given": "contribution",
+      "correct": true,
+      "expected": [
+        "contribution"
+      ]
+    },
+    {
+      "id": "rv4",
+      "kind": "review",
+      "term": "distraction",
+      "type": "cloze",
+      "prompt": "Noise from the street is a constant d___ when I work at home.",
+      "given": "distruct",
+      "correct": false,
+      "expected": "distraction"
+    },
+    {
+      "id": "rv5",
+      "kind": "review",
+      "term": "interrupt",
+      "type": "cloze",
+      "prompt": "It is rude to i___ someone while they are speaking.",
+      "given": "interrupt",
+      "correct": true,
+      "expected": "interrupt"
+    },
+    {
+      "id": "rv6",
+      "kind": "review",
+      "term": "productive",
+      "type": "cloze",
+      "prompt": "After a good night's sleep I feel far more p___ at work.",
+      "given": "performance",
+      "correct": false,
+      "expected": "productive"
+    },
+    {
+      "id": "rv7",
+      "kind": "review",
+      "term": "reluctant",
+      "type": "cloze",
+      "prompt": "Many teenagers are r___ to speak English in front of the class.",
+      "given": "reluctant",
+      "correct": true,
+      "expected": "reluctant"
+    },
+    {
+      "id": "rv8",
+      "kind": "review",
+      "term": "tackle",
+      "type": "cloze",
+      "prompt": "What should schools do to t___ bullying?",
+      "given": "tackle",
+      "correct": true,
+      "expected": "tackle"
+    },
+    {
+      "id": "v1",
+      "kind": "practice",
+      "term": "evidence",
+      "type": "cloze",
+      "prompt": "There is no scientific ___ that this diet cures the illness.",
+      "given": "evidence",
+      "correct": true,
+      "expected": "evidence"
+    },
+    {
+      "id": "v2",
+      "kind": "practice",
+      "term": "adequate",
+      "type": "cloze",
+      "prompt": "The hostel was cheap, and the beds were perfectly ___ for one night.",
+      "given": "adequate",
+      "correct": true,
+      "expected": "adequate"
+    },
+    {
+      "id": "v3",
+      "kind": "practice",
+      "term": "concentrate",
+      "type": "cloze",
+      "prompt": "I cannot ___ on my essay while my neighbours are having a party.",
+      "given": "concentrate",
+      "correct": true,
+      "expected": "concentrate"
+    },
+    {
+      "id": "v4",
+      "kind": "practice",
+      "term": "consequence",
+      "type": "cloze",
+      "prompt": "Missing breakfast every day can have serious ___ for your health.",
+      "given": "impact",
+      "correct": false,
+      "expected": "consequences"
+    },
+    {
+      "id": "v5",
+      "kind": "practice",
+      "term": "recommend",
+      "type": "cloze",
+      "prompt": "The doctor ___ drinking more water and getting more rest.",
+      "given": "recommand",
+      "correct": false,
+      "expected": "recommends"
+    },
+    {
+      "id": "v6",
+      "kind": "practice",
+      "term": "impact",
+      "type": "cloze",
+      "prompt": "The new rules had a positive ___ on student attendance.",
+      "given": "impact",
+      "correct": true,
+      "expected": "impact"
+    },
+    {
+      "id": "v7",
+      "kind": "practice",
+      "term": "flexible",
+      "type": "cloze",
+      "prompt": "Our company offers ___ working hours, so staff can start between 7 and 10.",
+      "given": "flexiable",
+      "correct": false,
+      "expected": "flexible"
+    },
+    {
+      "id": "v8",
+      "kind": "practice",
+      "term": "evidence",
+      "type": "wordform",
+      "prompt": "The results are ___ that the method works. (EVIDENCE)",
+      "given": "evident",
+      "correct": true,
+      "expected": [
+        "evident"
+      ]
+    },
+    {
+      "id": "v9",
+      "kind": "practice",
+      "term": "adequate",
+      "type": "wordform",
+      "prompt": "The school is ___ funded, so teachers lack basic equipment. (ADEQUATE)",
+      "given": "adequated",
+      "correct": false,
+      "expected": [
+        "inadequately"
+      ]
+    },
+    {
+      "id": "v10",
+      "kind": "practice",
+      "term": "concentrate",
+      "type": "wordform",
+      "prompt": "Good ___ is essential when you are taking an exam. (CONCENTRATE)",
+      "given": "concentration",
+      "correct": true,
+      "expected": [
+        "concentration"
+      ]
+    },
+    {
+      "id": "v11",
+      "kind": "practice",
+      "term": "consequence",
+      "type": "wordform",
+      "prompt": "He ignored the warnings and ___ lost his job. (CONSEQUENCE)",
+      "given": "consequence",
+      "correct": false,
+      "expected": [
+        "consequently"
+      ]
+    },
+    {
+      "id": "v12",
+      "kind": "practice",
+      "term": "recommend",
+      "type": "wordform",
+      "prompt": "Following the ___ of the report, the city built more cycle lanes. (RECOMMEND)",
+      "given": "recommendation",
+      "correct": true,
+      "expected": [
+        "recommendations",
+        "recommendation"
+      ]
+    },
+    {
+      "id": "v13",
+      "kind": "practice",
+      "term": "impact",
+      "type": "wordform",
+      "prompt": "Some critics say these policies will ___ poorer families the most. (IMPACT)",
+      "given": "impact",
+      "correct": true,
+      "expected": [
+        "impact"
+      ]
+    },
+    {
+      "id": "v14",
+      "kind": "practice",
+      "term": "flexible",
+      "type": "wordform",
+      "prompt": "The ___ of online courses is attractive to working adults. (FLEXIBLE)",
+      "given": "flexibility",
+      "correct": true,
+      "expected": [
+        "flexibility"
+      ]
+    },
+    {
+      "id": "v15",
+      "kind": "practice",
+      "term": "evidence",
+      "type": "sentence",
+      "prompt": "Viết 1–2 câu: bạn cần thêm \"evidence\" gì trước khi tin một thông tin trên mạng? Dùng \"evidence\".",
+      "given": "One of the evidence of climet change is people cutting down tree for building cities",
+      "correct": null,
+      "expected": null
+    },
+    {
+      "id": "v16",
+      "kind": "practice",
+      "term": "concentrate",
+      "type": "sentence",
+      "prompt": "Viết một câu về điều gì giúp hoặc cản bạn \"concentrate\" khi học. Dùng \"concentrate on\".",
+      "given": "My neighbor is karaoke every night, so that I can not concentrate on learning",
+      "correct": null,
+      "expected": null
+    },
+    {
+      "id": "v17",
+      "kind": "practice",
+      "term": "recommend",
+      "type": "sentence",
+      "prompt": "Viết một câu khuyên một người bạn về giấc ngủ hoặc học tập, dùng \"recommend\".",
+      "given": "Doctor recommend that teenager should sleep earlier for tomorrow wake up",
+      "correct": null,
+      "expected": null
+    },
+    {
+      "id": "v18",
+      "kind": "practice",
+      "term": "impact",
+      "type": "sentence",
+      "prompt": "Viết một câu về tác động của điện thoại lên giấc ngủ của giới trẻ, dùng \"impact on\".",
+      "given": "Using the phone too late impact on the health of teenager",
+      "correct": null,
+      "expected": null
+    }
+  ],
+  "sections": [
+    {
+      "skill": "reading",
+      "objective": {
+        "correct": 10,
+        "total": 12,
+        "items": [
+          {
+            "id": "r1",
+            "given": "caused only by late-night phone use",
+            "correct": false,
+            "expected": "partly caused by the school timetable"
+          },
+          {
+            "id": "r2",
+            "given": "Their internal clock changes during puberty",
+            "correct": true,
+            "expected": "Their internal clock changes during puberty"
+          },
+          {
+            "id": "r3",
+            "given": "They slept about 40 minutes more per night",
+            "correct": true,
+            "expected": "They slept about 40 minutes more per night"
+          },
+          {
+            "id": "r4",
+            "given": "Positive but cautious",
+            "correct": true,
+            "expected": "Positive but cautious"
+          },
+          {
+            "id": "r5",
+            "given": "C",
+            "correct": true,
+            "expected": "C"
+          },
+          {
+            "id": "r6",
+            "given": "D",
+            "correct": true,
+            "expected": "D"
+          },
+          {
+            "id": "r7",
+            "given": "E",
+            "correct": false,
+            "expected": "F"
+          },
+          {
+            "id": "r8",
+            "given": "E",
+            "correct": true,
+            "expected": "E"
+          },
+          {
+            "id": "r9",
+            "given": "puberty",
+            "correct": true,
+            "expected": [
+              "puberty"
+            ]
+          },
+          {
+            "id": "r10",
+            "given": "late",
+            "correct": true,
+            "expected": [
+              "late"
+            ]
+          },
+          {
+            "id": "r11",
+            "given": "sleep in",
+            "correct": true,
+            "expected": [
+              "sleep in"
+            ]
+          },
+          {
+            "id": "r12",
+            "given": "hormone",
+            "correct": true,
+            "expected": [
+              "hormone"
+            ]
+          }
+        ],
+        "band": 7.5
+      },
+      "selfReported": null,
+      "writing": null,
+      "speaking": null
+    }
+  ]
+}
