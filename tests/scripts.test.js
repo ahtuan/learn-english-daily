@@ -225,6 +225,21 @@ test('validateFeedback checks vocab results', () => {
   assert.match(errs, /vocab\[1\]\.ok/);
 });
 
+test('validateFeedback checks per-item results', () => {
+  const f = fixture('feedback-writing.json');
+  f.items = { v13: { ok: false, comment: 'Sai dạng từ', better: 'Line one\nLine two' }, 'ws-mitigate': { ok: true, comment: 'Đúng' } };
+  f.fluency = { thinkAloud: { wpm: 90, comment: 'ok', errors: [{ wrong: 'a', right: 'b' }] } };
+  assert.deepEqual(validateFeedback(f), []);
+  f.items.v14 = { ok: 'yes' };
+  f.fluency.thinkAloud.errors = [{ wrong: 'a' }];
+  const errs = validateFeedback(f).join('\n');
+  assert.match(errs, /items\.v14\.ok/);
+  assert.match(errs, /items\.v14\.comment/);
+  assert.match(errs, /thinkAloud\.errors/);
+  f.items = [];
+  assert.match(validateFeedback(f).join('\n'), /items must be an object/);
+});
+
 function gradeReading(root, lessonId, vocab) {
   const fb = fixture('feedback-writing.json');
   fb.lessonId = lessonId;

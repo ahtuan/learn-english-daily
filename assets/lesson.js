@@ -143,45 +143,83 @@
   }
 
   // ---------- feedback ----------
+  // The box at the top holds only the overall summary. Everything else is shown where the work was
+  // done: each part leaves an empty slot (fbSlot) that renderFeedback fills once feedback loads.
   const feedbackBox = el('section', { class: 'feedback', id: 'feedback', hidden: true });
+  const fbSlots = new Map(); // key -> [node]
+  function fbSlot(key) {
+    const n = el('div', { class: 'fb-inline', hidden: true, 'data-fb': key });
+    fbSlots.set(key, [...(fbSlots.get(key) || []), n]);
+    return n;
+  }
+  const fill = (key, ...kids) => {
+    const k = kids.flat(Infinity).filter(Boolean);
+    if (!k.length) return;
+    for (const n of fbSlots.get(key) || []) { n.replaceChildren(...k.map((x) => (fbSlots.get(key).length > 1 ? x.cloneNode(true) : x))); n.hidden = false; }
+  };
+  const fbHead = (text) => el('p', { class: 'fb-label', text });
+  const corrList = (list, a, b) => el('ul', { class: 'corrections' }, list.map((c) =>
+    el('li', {}, el('del', { text: c[a] }), el('ins', { text: c[b] }), c.why ? el('span', { class: 'why', text: c.why }) : null)));
+  // { ok, comment, better } for one written answer (or one word); better may hold one sentence per line
+  const verdict = (x, title) => el('div', { class: 'fb-verdict', 'data-ok': x.ok == null ? null : String(x.ok) },
+    el('strong', { text: `${x.ok === true ? '✓' : x.ok === false ? '✗' : '•'} ${title || (x.ok === false ? 'Cần sửa' : 'Agent nhận xét')}` }),
+    x.comment ? el('span', { class: 'why', text: ` ${x.comment}` }) : null,
+    x.better ? el('div', { class: 'fb-better' }, el('span', { class: 'muted small', text: 'Câu tốt hơn:' }),
+      String(x.better).split('\n').filter((s) => s.trim()).map((s) => el('p', {}, sayBtn(s, 'Nghe câu sửa'), el('em', { text: s })))) : null);
   function renderFeedback(fb) {
     feedbackBox.hidden = false;
-    feedbackBox.replaceChildren(el('h2', { text: 'Nhận xét' }));
+    feedbackBox.replaceChildren(el('h2', { text: 'Nhận xét chung' }));
     if (fb.overall) feedbackBox.append(el('p', { class: 'fb-overall', text: fb.overall.summaryEn || fb.overall.summaryVi }),
+      fb.overall.summaryEn && fb.overall.summaryVi ? el('p', { class: 'muted', text: fb.overall.summaryVi }) : null,
       fb.overall.nextFocus ? el('p', { class: 'muted', text: `Tập trung tiếp theo: ${fb.overall.nextFocus}` }) : null);
-    for (const s of fb.sections) {
-      const box = el('div', { class: 'fb-section', 'data-skill': s.skill },
-        el('h3', {}, el('span', { class: 'chip', 'data-skill': s.skill, text: SKILL_VI[s.skill] }),
-          s.band != null ? el('span', { class: 'fb-band', text: `Band ${s.band}` }) : null,
-          s.pct != null ? el('span', { class: 'muted', text: `${Math.round(s.pct * 100)}% đúng` }) : null));
-      if (s.criteria) box.append(el('dl', { class: 'criteria' }, Object.entries(s.criteria).map(([k, v]) => [el('dt', { text: k }), el('dd', { text: String(v) })])));
-      if (s.summary) box.append(el('p', { text: s.summary }));
-      if (s.corrections && s.corrections.length) box.append(el('h4', { text: 'Sửa lỗi' }), el('ul', { class: 'corrections' }, s.corrections.map((c) =>
-        el('li', {}, el('del', { text: c.original }), el('ins', { text: c.better }), c.why ? el('span', { class: 'why', text: c.why }) : null))));
-      if (s.vocabUpgrades && s.vocabUpgrades.length) box.append(el('h4', { text: 'Nâng cấp từ vựng' }), el('ul', { class: 'upgrades' }, s.vocabUpgrades.map((u) =>
-        el('li', {}, el('span', { text: u.from }), el('span', { class: 'arrow', 'aria-hidden': 'true', text: '›' }), el('strong', { text: u.to })))));
-      if (s.rewrite) box.append(el('details', {}, el('summary', { text: 'Bài viết lại từ bài của bạn' }), el('div', { class: 'rewrite', text: s.rewrite })));
-      feedbackBox.append(box);
-    }
-    if (fb.vocab && fb.vocab.length) {
-      feedbackBox.append(el('div', { class: 'fb-section' }, el('h3', { text: 'Từ vựng' }),
-        el('ul', { class: 'fb-vocab' }, fb.vocab.map((v) => el('li', { 'data-ok': String(v.ok) },
-          el('strong', { text: `${v.ok ? '✓' : '✗'} ${v.term}` }),
-          el('span', { class: 'muted', text: v.kind === 'review' ? ' ôn lại' : ' từ mới' }),
-          v.comment ? el('span', { class: 'why', text: v.comment }) : null,
-          v.better ? el('span', { class: 'why' }, 'Câu tốt hơn: ', el('em', { text: v.better })) : null)))));
-    }
-    const fl = fb.fluency;
-    if (fl && (fl.thinkAloud || fl.freeWrite)) {
-      const row = (title, x, extra) => x ? el('li', {}, el('strong', { text: title }),
-        x.wpm != null ? el('span', { class: 'muted', text: ` ${x.wpm} từ/phút${extra || ''}` }) : null,
-        el('span', { class: 'why', text: x.comment })) : null;
-      feedbackBox.append(el('div', { class: 'fb-section' }, el('h3', { text: 'Thinking in English' }),
-        el('ul', { class: 'fb-vocab' }, row('Think aloud', fl.thinkAloud),
-          row('Viết tự do', fl.freeWrite, fl.freeWrite && fl.freeWrite.wordCount != null ? ` · ${fl.freeWrite.wordCount} từ` : '')),
-        fl.freeWrite && fl.freeWrite.errors && fl.freeWrite.errors.length ? el('ul', { class: 'corrections' }, fl.freeWrite.errors.map((e) =>
-          el('li', {}, el('del', { text: e.wrong }), el('ins', { text: e.right }), e.why ? el('span', { class: 'why', text: e.why }) : null))) : null));
-    }
+    const bands = fb.sections.filter((s) => s.band != null || s.pct != null);
+    if (bands.length) feedbackBox.append(el('p', { class: 'fb-bands' }, bands.map((s) => el('span', {},
+      el('span', { class: 'chip', 'data-skill': s.skill, text: SKILL_VI[s.skill] }),
+      s.band != null ? el('span', { class: 'fb-band', text: `Band ${s.band}` }) : null,
+      s.pct != null ? el('span', { class: 'muted', text: ` ${Math.round(s.pct * 100)}% đúng` }) : null))));
+    feedbackBox.append(el('p', { class: 'muted small', text: L.sessions
+      ? 'Nhận xét chi tiết nằm ngay dưới từng phần: buổi sáng có ôn từ, think aloud, câu đặt với từ mới và luyện dùng từ; buổi tối có bài kỹ năng, viết tự do và phần nhớ lại.'
+      : 'Nhận xét chi tiết nằm ngay dưới từng phần của bài.' }));
+
+    // skill work: band, criteria, corrections, rewrite
+    fb.sections.forEach((s, idx) => {
+      fill(`section:${idx}`, fbHead('Agent chấm'),
+        el('h3', {}, s.band != null ? el('span', { class: 'fb-band', text: `Band ${s.band}` }) : null,
+          s.pct != null ? el('span', { class: 'muted', text: ` ${Math.round(s.pct * 100)}% đúng` }) : null),
+        s.criteria ? el('dl', { class: 'criteria' }, Object.entries(s.criteria).map(([k, v]) => [el('dt', { text: k }), el('dd', { text: String(v) })])) : null,
+        s.summary ? el('p', { text: s.summary }) : null,
+        s.corrections && s.corrections.length ? [el('h4', { text: 'Sửa lỗi' }), corrList(s.corrections, 'original', 'better')] : null,
+        s.vocabUpgrades && s.vocabUpgrades.length ? [el('h4', { text: 'Nâng cấp từ vựng' }), el('ul', { class: 'upgrades' }, s.vocabUpgrades.map((u) =>
+          el('li', {}, el('span', { text: u.from }), el('span', { class: 'arrow', 'aria-hidden': 'true', text: '›' }), el('strong', { text: u.to }))))] : null,
+        s.rewrite ? el('details', {}, el('summary', { text: 'Bài viết lại từ bài của bạn' }), el('div', { class: 'rewrite', text: s.rewrite })) : null);
+    });
+
+    // every written answer, under the item itself (fb.items, keyed by item id)
+    for (const [id, x] of Object.entries(fb.items || {})) if (x) fill(`item:${id}`, verdict(x));
+
+    // per-word results, under the block they came from
+    const words = (kind, title) => {
+      const list = (fb.vocab || []).filter((v) => v.kind === kind || (kind === 'practice' && v.kind === 'use'));
+      if (!list.length) return;
+      fill(`words:${kind}`, fbHead(title), el('ul', { class: 'fb-vocab' }, list.map((v) => el('li', { 'data-ok': String(v.ok) },
+        el('strong', { text: `${v.ok ? '✓' : '✗'} ${v.term}` }),
+        v.comment ? el('span', { class: 'why', text: v.comment }) : null,
+        // with per-item feedback the corrected sentences are already under each answer
+        v.better && !fb.items ? el('span', { class: 'why' }, 'Câu tốt hơn: ', el('em', { text: v.better })) : null))));
+    };
+    words('review', 'Kết quả ôn từ cũ');
+    words('practice', 'Kết quả từng từ mới');
+
+    const fl = fb.fluency || {};
+    if (fl.thinkAloud) fill('thinkAloud', fbHead('Agent nhận xét'),
+      fl.thinkAloud.wpm != null ? el('p', { class: 'muted', text: `${fl.thinkAloud.wpm} từ/phút` }) : null,
+      el('p', { text: fl.thinkAloud.comment }),
+      fl.thinkAloud.errors && fl.thinkAloud.errors.length ? corrList(fl.thinkAloud.errors, 'wrong', 'right') : null,
+      fl.thinkAloud.better ? verdict({ better: fl.thinkAloud.better }, 'Nói lại tự nhiên hơn') : null);
+    if (fl.freeWrite) fill('freeWrite', fbHead('Agent nhận xét'),
+      el('p', { class: 'muted', text: [fl.freeWrite.wpm != null ? `${fl.freeWrite.wpm} từ/phút` : null, fl.freeWrite.wordCount != null ? `${fl.freeWrite.wordCount} từ` : null].filter(Boolean).join(' · ') }),
+      el('p', { text: fl.freeWrite.comment }),
+      fl.freeWrite.errors && fl.freeWrite.errors.length ? corrList(fl.freeWrite.errors, 'wrong', 'right') : null);
   }
   function loadFeedback() {
     const s = document.createElement('script');
@@ -233,7 +271,7 @@
     const tip = el('p', { class: 'vtip muted small', 'aria-live': 'polite' });
     const upd = () => { state.responses[id] = ta.value; save(); tip.textContent = usedTip(ta.value, v.term, 'Đã dùng từ này — agent sẽ chấm và sửa câu cho bạn.'); };
     ta.addEventListener('input', upd); upd();
-    const use = el('div', { class: 'word-use' }, el('p', { class: 'wf-label', text: 'Dùng ngay: đặt câu của bạn' }), ta, tip);
+    const use = el('div', { class: 'word-use' }, el('p', { class: 'wf-label', text: 'Dùng ngay: đặt câu của bạn' }), ta, tip, fbSlot(`item:${id}`));
     return el('li', { class: 'word' },
       el('div', { class: 'word-head' }, sayBtn(v.term, `Nghe phát âm ${v.term}`),
         el('strong', { class: 'word-term', text: v.term }),
@@ -306,6 +344,7 @@
         li.append(el('div', { class: 'vrow' }, btn), result);
         if (state.vocabChecked[item.id]) setTimeout(reveal, 0);
       }
+      li.append(fbSlot(`item:${item.id}`));
       return li;
     }
     const input = el('input', { type: 'text', class: 'completion', 'aria-label': `Câu ${n}`, value: cur, autocomplete: 'off', spellcheck: 'false',
@@ -328,12 +367,13 @@
     li.append(el('div', { class: 'vrow' }, input, el('button', { class: 'btn', type: 'button', text: 'Kiểm tra', onclick: show })), result);
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); show(); } });
     if (state.vocabChecked[item.id]) setTimeout(show, 0);
+    li.append(fbSlot(`item:${item.id}`));
     return li;
   }
-  function renderVocabItems(items, title, lead) {
+  function renderVocabItems(items, title, lead, slotKey) {
     if (!items || !items.length) return null;
     return el('div', { class: 'vpractice' }, title ? el('h3', { text: title }) : null, lead ? el('p', { class: 'muted small', text: lead }) : null,
-      el('ol', { class: 'qlist' }, items.map((it, i) => renderVocabItem(it, i + 1))));
+      el('ol', { class: 'qlist' }, items.map((it, i) => renderVocabItem(it, i + 1))), slotKey ? fbSlot(slotKey) : null);
   }
   // End-of-lesson recall, built from the lesson's own words: the same patterns, asked again
   // after the skill work, with nothing on screen to copy from.
@@ -362,7 +402,7 @@
       el('p', { class: 'intro', text: weekly
         ? 'Dùng các từ của cả tuần trong những câu mới, kèm ngữ pháp đã học. Đừng mở lại bài cũ; từ nào sai sẽ được ôn lại sớm.'
         : 'Khởi động 5 phút: nhớ lại các từ đã học, đừng mở bài cũ. Từ nào nhớ được sẽ được giãn lịch ôn (3 → 7 → 14 → 30 → 60 ngày); từ nào quên sẽ ôn lại vào ngày mai.' }),
-      renderVocabItems(items, null, null));
+      renderVocabItems(items, null, null, 'words:review'));
   }
   // Weekly review: the week's grammar points and the learner's own recurring mistakes, read before the drills.
   function renderWeekly(w) {
@@ -391,7 +431,7 @@
     return el('section', { class: 'lesson-section fluency', 'data-skill': 'speaking' },
       el('h2', {}, el('span', { class: 'chip', 'data-skill': 'speaking', text: 'Think aloud' }), el('span', { class: 'muted', text: ` ${secs} giây · không chuẩn bị` })),
       el('p', { class: 'intro', text: `Đọc câu hỏi, bấm Ghi âm và nói ngay khoảng ${secs} giây. Không viết nháp, không dịch trong đầu: thiếu từ thì nói vòng ("the thing you use to…"), cứ nói tiếp. Agent chấm độ trôi chảy, không chấm điểm IELTS.` }),
-      el('ol', { class: 'speak-list' }, sp.item), out);
+      el('ol', { class: 'speak-list' }, sp.item), out, fbSlot('thinkAloud'));
   }
   // Free writing: timed, no going back. Deleting is blocked while the clock runs.
   function renderFreeWrite(f) {
@@ -422,7 +462,7 @@
       el('p', { class: 'intro', text: 'Viết liên tục bằng tiếng Anh cho đến hết giờ. Không tra từ, không dịch, không xoá (phím xoá bị khoá khi đồng hồ chạy). Thiếu từ thì diễn đạt cách khác. Mục tiêu là số từ tăng dần qua từng tuần.' }),
       el('div', { class: 'prompt-box', text: f.prompt }),
       el('div', { class: 'writebar' }, el('span', { class: 'timer' }, el('span', { class: 'muted', text: 'Còn' }), clockOut, btn), msg),
-      ta);
+      ta, fbSlot('freeWrite'));
   }
   // Gist: one English sentence about what was read or heard.
   function renderGist(g, idx) {
@@ -716,9 +756,10 @@
       work && s.intro ? el('p', { class: 'intro', text: s.intro }) : null,
       study ? renderVocab(s.vocab) : null,
       study ? renderGrammar(s.grammar) : null,
-      study ? renderVocabItems(s.practice, 'Luyện dùng từ', 'Cố làm mà không cuộn lên xem lại thẻ từ. Bài đi từ dễ đến khó: nhớ lại → điền vào câu → đổi dạng từ → trả lời và nói lại bằng tiếng Anh → dịch câu theo ngữ pháp → tự viết câu. Sai thì gõ lại cho đúng ngay.') : null,
+      study ? renderVocabItems(s.practice, 'Luyện dùng từ', 'Cố làm mà không cuộn lên xem lại thẻ từ. Bài đi từ dễ đến khó: nhớ lại → điền vào câu → đổi dạng từ → trả lời và nói lại bằng tiếng Anh → dịch câu theo ngữ pháp → tự viết câu. Sai thì gõ lại cho đúng ngay.', 'words:practice') : null,
       body,
-      work ? renderGist(s.gist, idx) : null);
+      work ? renderGist(s.gist, idx) : null,
+      work ? fbSlot(`section:${idx}`) : null);
   }
 
   // Tabs for the two sittings; blocks carry data-session and are hidden when not in the current one.
@@ -891,5 +932,5 @@
   loadFeedback();
   if (window.Submit && window.Submit.mountFolderPill) window.Submit.mountFolderPill(document.getElementById('folder-slot'));
 
-  window.LessonPage = { collectAnswers, state };
+  window.LessonPage = { collectAnswers, state, renderFeedback };
 })();

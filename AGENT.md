@@ -133,16 +133,37 @@ How to grade each section:
   more natural version in `better` that keeps their idea. Leave out words the learner left blank
   (they stay due and come back next lesson). Review results drive the spaced-repetition schedule,
   so judge honestly: a sentence that uses the word with the wrong meaning is `ok: false`.
+- **Every written answer gets its own feedback (`items`)** — the page shows it right under that
+  answer, so the learner sees what was wrong in each part, not one summary at the end. Add an
+  entry `items["<id>"] = {ok, comment, better}` (id exactly as in `answers.vocab`) for **every**
+  attempted item of type `sentence`, `respond`, `paraphrase`, `translate` and every `use` box
+  (`ws-<term>`), in practice, review and the weekly review alike; and for each auto-checked item
+  (`define`, `recall`, `cloze`, `wordform`, recap `rc-*`) the learner got wrong on the first try
+  (`comment`: why their answer was wrong — meaning, form, spelling — in one sentence).
+  - `ok`: grammar, word form, the word's `pattern` and meaning all right, and natural enough
+    for the target band. A small slip (article, spelling) is `ok: false` with a short comment.
+  - `comment` (language per stage, natural Vietnamese at stage 1): the specific error(s) and the
+    rule, or for a correct one what was good (e.g. "Dùng đúng *alternative to + N*"). Never just
+    "Đúng." or "Good."
+  - `better`: for `ok: false` a corrected version that keeps their idea; for `ok: true` a more
+    natural / higher-band version only when there is a real upgrade. For `ws-*` boxes write one
+    corrected line per sentence they wrote, in the same order. For `respond` / `paraphrase`,
+    also say in `comment` whether they actually answered the situation / kept the meaning.
+  The per-word `vocab` entries stay (they drive the review schedule); keep their `comment` to a
+  one-line verdict for the word, since the details now live in `items`.
 - A section left empty or plainly not attempted: set `band: null, pct: 0`, `criteria: null`,
   and write "Not attempted" in the summary. (`validate.js` requires band or pct.)
 - `overall.summaryVi` (stage 1) / `overall.summaryEn` (stage 1 adds a one-sentence English
   version; stage 2–3 English only): 2–4 sentences: the main strength, the main weakness, one
   concrete thing to practise. `overall.nextFocus`: a short English phrase.
 - **Thinking in English (`answers.fluency`)** → feedback `fluency`:
-  - `thinkAloud`: `{wpm, comment}`. Prefer the Whisper result for item `ta` in
-    `answers/speech/<id>.json` (its `wpm`, pauses); else the browser `wpm`. `comment` (≤ 2
-    sentences): flow, long pauses / restarts, whether they paraphrased around missing words,
-    one tip. Don't give a band. Leave out if not attempted.
+  - `thinkAloud`: `{wpm, comment, errors, better}`. Prefer the Whisper result for item `ta` in
+    `answers/speech/<id>.json` (its `wpm`, pauses); else the browser `wpm`. `comment` (2–3
+    sentences): flow, long pauses / restarts, whether they answered the question and
+    paraphrased around missing words, one tip. `errors`: the 2–4 language errors in the
+    transcript that matter most (`{wrong, right, why}`; skip what is clearly a recogniser
+    mistake). `better`: their answer said naturally at about the target band, 2–3 sentences,
+    keeping their content. Don't give a band. Leave out if not attempted.
   - `freeWrite`: `{wpm, wordCount, comment, errors}` — `wpm`/`wordCount` from the answers;
     `errors`: only the 1–2 errors that matter most (`{wrong, right, why}`), not a full
     correction — the point is volume and flow. `comment` notes progress against the previous

@@ -230,14 +230,28 @@ The agent writes the JSON and runs `node scripts/add-feedback.js <file.json>`.
     "vocabUpgrades": [{ "from": "good", "to": "beneficial" }],
     "rewrite": "…"                                                // or null
   }],
+  "items": {                                                     // per-answer feedback, keyed by the answers' item id
+    "ws-mitigate": { "ok": false, "comment": "what was right/wrong in these sentences",
+                     "better": "corrected sentence 1\ncorrected sentence 2" },   // one line per sentence they wrote
+    "v14": { "ok": true, "comment": "…", "better": "a more natural version (optional when ok)" },
+    "rc-mitigate": { "ok": false, "comment": "…" }
+  },
   "vocab": [{ "term": "mitigate", "kind": "practice", "ok": true,      // optional; one entry per word attempted
               "comment": "what was right/wrong", "better": "a corrected or more natural sentence" }],
   "fluency": {                                                     // optional; for lessons with fluency answers
-    "thinkAloud": { "wpm": 96, "comment": "…" },                   // wpm: number or null
+    "thinkAloud": { "wpm": 96, "comment": "…",                     // wpm: number or null
+                    "errors": [{ "wrong": "…", "right": "…", "why": "…" }],  // optional: 2–4 errors from the transcript
+                    "better": "…" },                                // optional: their answer said naturally (2–3 sentences)
     "freeWrite": { "wpm": 15, "wordCount": 74, "comment": "…", "errors": [{ "wrong": "must to go", "right": "must go", "why": "…" }] }
   }
 }
 ```
+
+Where the page shows it: the top box has only `overall` and the bands. Everything else is shown in the
+part it grades: `sections[i]` under that skill's work (evening), `items[id]` under that item (the sentence
+box under a word card for `ws-*`, each practice / review / recap item), `vocab` entries of kind `review`
+under the old-word review and `practice`/`use` under "Luyện dùng từ", `fluency.thinkAloud` under Think
+aloud and `fluency.freeWrite` under free writing. `items` keys must be the item ids from the answers file.
 
 `add-feedback.js` puts every word of a graded (non-assessment) lesson into `data/vocab.js`, and applies
 `kind: "review"` results to the spaced-repetition schedule (`ok: false` → back to tomorrow). It also

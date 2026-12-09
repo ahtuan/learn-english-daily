@@ -181,6 +181,7 @@ function validateFeedback(f) {
     const fl = f.fluency;
     const num = (x) => x == null || isNum(x);
     if (fl.thinkAloud != null && !(num(fl.thinkAloud.wpm) && isStr(fl.thinkAloud.comment))) errs.push('fluency.thinkAloud needs wpm (number or null) and comment');
+    if (fl.thinkAloud && fl.thinkAloud.errors != null && !(Array.isArray(fl.thinkAloud.errors) && fl.thinkAloud.errors.every((e) => e && isStr(e.wrong) && isStr(e.right)))) errs.push('fluency.thinkAloud.errors items need wrong and right');
     if (fl.freeWrite != null) {
       if (!num(fl.freeWrite.wpm)) errs.push('fluency.freeWrite.wpm must be a number or null');
       if (!num(fl.freeWrite.wordCount)) errs.push('fluency.freeWrite.wordCount must be a number or null');
@@ -197,6 +198,15 @@ function validateFeedback(f) {
     if (s.band == null && s.pct == null) errs.push(`sections[${i}] needs band or pct`);
     if (!Array.isArray(s.corrections)) errs.push(`sections[${i}].corrections must be an array`);
   });
+  if (f.items != null) {
+    if (typeof f.items !== 'object' || Array.isArray(f.items)) errs.push('items must be an object keyed by item id');
+    else for (const [id, x] of Object.entries(f.items)) {
+      if (!x || typeof x !== 'object') { errs.push(`items.${id} must be an object`); continue; }
+      if (x.ok != null && typeof x.ok !== 'boolean') errs.push(`items.${id}.ok must be true|false|null`);
+      if (!isStr(x.comment)) errs.push(`items.${id}.comment missing`);
+      if (x.better != null && !isStr(x.better)) errs.push(`items.${id}.better must be a string`);
+    }
+  }
   if (f.vocab != null) {
     if (!Array.isArray(f.vocab)) errs.push('vocab must be an array');
     else f.vocab.forEach((v, i) => {
