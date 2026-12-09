@@ -7,7 +7,7 @@
   // Lesson pages rendered before the theme switch existed don't load theme.js in <head>.
   if (!window.Theme) document.head.append(Object.assign(document.createElement('script'), { src: '../assets/theme.js' }));
 
-  const SKILL_VI = { listening: 'Nghe', reading: 'Đọc', writing: 'Viết', speaking: 'Nói' };
+  const SKILL_VI = { listening: 'Nghe', reading: 'Đọc', writing: 'Viết', speaking: 'Nói', review: 'Ôn tuần' };
   const LEVEL_VI = { easy: 'Dễ', medium: 'Vừa', hard: 'Khó' };
   const DAY_VI = ['', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy', 'Chủ nhật'];
   const DRAFT_KEY = 'draft:' + L.id;
@@ -37,6 +37,7 @@
   const state = Object.assign({
     responses: {},      // qid -> string (questions and vocab practice/review items)
     vocabChecked: {},   // vocab item id -> true once checked
+    firstTry: {},       // vocab item id -> what was typed the first time it was checked (graded on this)
     objective: {},      // skill -> scoreObjective result + band
     selfReported: {},   // skill -> number correct
     writing: {},        // section index -> text
@@ -51,13 +52,22 @@
   window.addEventListener('beforeunload', () => { clearTimeout(saveTimer); storage.set(DRAFT_KEY, state); });
   setInterval(() => { if (document.visibilityState === 'visible') { state.timeSpentSec += 10; save(); } }, 10000);
 
+  // ---------- morning / evening ----------
+  // Long lessons come in two sittings (L.sessions = { morning, evening } minutes): words, grammar and
+  // practice in the morning; the skill work, free writing and the end-of-day recall in the evening.
+  // One submission, at the end of the evening.
+  const SESSION_VI = { morning: 'Buổi sáng', evening: 'Buổi tối' };
+  const hourNow = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', hour12: false }).format(new Date()));
+  let curSession = L.sessions ? (state.session || (hourNow < 14 ? 'morning' : 'evening')) : null;
+
   // ---------- sticky study clock ----------
-  // One countdown for the whole post (L.minutes), stored per lesson so a reload or a
+  // One countdown per sitting (the session's minutes, or L.minutes), stored per lesson so a reload or a
   // trip to a TED tab does not lose it. Running section timers (writing, Part 2) show beside it.
-  const TIMER_KEY = 'timer:' + L.id;
+  const timerKey = () => 'timer:' + L.id + (curSession ? ':' + curSession : '');
+  const totalMin = () => (curSession ? L.sessions[curSession] : L.minutes);
   const BASE_TITLE = document.title;
   const sectionClocks = new Set(); // { label, left: number|null }
-  let lessonTimer = storage.get(TIMER_KEY) || C.timerNew(L.minutes * 60);
+  let lessonTimer = storage.get(timerKey()) || C.timerNew(totalMin() * 60);
   const clock = (() => {
     const label = el('span', { class: 'sb-label' });
     const out = el('span', { class: 'sb-clock' });
@@ -68,7 +78,7 @@
     const bar = el('div', { class: 'studybar', role: 'timer', 'aria-label': 'Đồng hồ làm bài' },
       el('div', { class: 'sb-inner' }, label, out, extra, el('span', { class: 'sb-spacer' }), reset, toggle),
       el('div', { class: 'sb-progress' }, fill));
-    function set(t) { lessonTimer = t; storage.set(TIMER_KEY, t); tick(); }
+    function set(t) { lessonTimer = t; storage.set(timerKey(), t); tick(); }
     function tick() {
       const r = C.timerRead(lessonTimer, Date.now());
       out.textContent = C.formatClock(r.leftSec);
@@ -87,7 +97,7 @@
       set(C.timerRead(lessonTimer, now).running ? C.timerPause(lessonTimer, now) : C.timerStart(lessonTimer, now));
     });
     reset.addEventListener('click', () => {
-      if (confirm(`Đặt lại đồng hồ về ${L.minutes} phút?`)) set(C.timerNew(L.minutes * 60));
+      if (confirm(`Đặt lại đồng hồ về ${totalMin()} phút?`)) set(C.timerNew(totalMin() * 60));
     });
     tick();
     setInterval(tick, 500);
@@ -96,6 +106,8 @@
       start() { if (!C.timerRead(lessonTimer, Date.now()).running) set(C.timerStart(lessonTimer, Date.now())); },
       pause() { set(C.timerPause(lessonTimer, Date.now())); },
       track(label) { const c = { label, left: null }; sectionClocks.add(c); return c; },
+      // switching sitting: pause this one's clock, load the other's
+      swap() { if (C.timerRead(lessonTimer, Date.now()).running) storage.set(timerKey.prev, C.timerPause(lessonTimer, Date.now())); lessonTimer = storage.get(timerKey()) || C.timerNew(totalMin() * 60); tick(); },
     };
   })();
 
@@ -122,9 +134,10 @@
       el('h1', { text: L.title }),
       el('div', { class: 'meta' },
         L.type === 'assessment' ? el('span', { class: 'chip', 'data-skill': 'assessment', text: 'Đánh giá' }) : null,
+        L.type === 'review' ? el('span', { class: 'chip', 'data-skill': 'review', text: 'Ôn tuần' }) : null,
         skills.map((s) => el('span', { class: 'chip', 'data-skill': s, text: SKILL_VI[s] })),
         el('span', { text: `Band mục tiêu ${L.band} (${L.cefr})` }),
-        el('span', { text: `${L.minutes} phút` }),
+        el('span', { text: L.sessions ? `${L.minutes} phút: sáng ${L.sessions.morning}′ + tối ${L.sessions.evening}′` : `${L.minutes} phút` }),
         el('span', { id: 'folder-slot' })),
       el('p', { class: 'focus', text: L.focus }));
   }
@@ -134,7 +147,7 @@
   function renderFeedback(fb) {
     feedbackBox.hidden = false;
     feedbackBox.replaceChildren(el('h2', { text: 'Nhận xét' }));
-    if (fb.overall) feedbackBox.append(el('p', { class: 'fb-overall', text: fb.overall.summaryVi }),
+    if (fb.overall) feedbackBox.append(el('p', { class: 'fb-overall', text: fb.overall.summaryEn || fb.overall.summaryVi }),
       fb.overall.nextFocus ? el('p', { class: 'muted', text: `Tập trung tiếp theo: ${fb.overall.nextFocus}` }) : null);
     for (const s of fb.sections) {
       const box = el('div', { class: 'fb-section', 'data-skill': s.skill },
@@ -158,6 +171,17 @@
           v.comment ? el('span', { class: 'why', text: v.comment }) : null,
           v.better ? el('span', { class: 'why' }, 'Câu tốt hơn: ', el('em', { text: v.better })) : null)))));
     }
+    const fl = fb.fluency;
+    if (fl && (fl.thinkAloud || fl.freeWrite)) {
+      const row = (title, x, extra) => x ? el('li', {}, el('strong', { text: title }),
+        x.wpm != null ? el('span', { class: 'muted', text: ` ${x.wpm} từ/phút${extra || ''}` }) : null,
+        el('span', { class: 'why', text: x.comment })) : null;
+      feedbackBox.append(el('div', { class: 'fb-section' }, el('h3', { text: 'Thinking in English' }),
+        el('ul', { class: 'fb-vocab' }, row('Think aloud', fl.thinkAloud),
+          row('Viết tự do', fl.freeWrite, fl.freeWrite && fl.freeWrite.wordCount != null ? ` · ${fl.freeWrite.wordCount} từ` : '')),
+        fl.freeWrite && fl.freeWrite.errors && fl.freeWrite.errors.length ? el('ul', { class: 'corrections' }, fl.freeWrite.errors.map((e) =>
+          el('li', {}, el('del', { text: e.wrong }), el('ins', { text: e.right }), e.why ? el('span', { class: 'why', text: e.why }) : null))) : null));
+    }
   }
   function loadFeedback() {
     const s = document.createElement('script');
@@ -175,69 +199,134 @@
 
   // ---------- shared blocks ----------
   const sayBtn = (text, label) => el('button', { class: 'say', type: 'button', 'aria-label': label, title: label, onclick: () => speak(text), text: '🔊' });
+  // Vietnamese glosses: shown faint under the English, or hidden. One preference for every lesson.
+  const VI_KEY = 'showVi';
+  const viPref = () => { try { return localStorage.getItem(VI_KEY) !== 'off'; } catch (_) { return true; } };
+  const vn = (text, cls) => (text ? el('span', { class: `vn ${cls || ''}`.trim(), text }) : null);
+  // examples / collocations are "English" or { en, vi }
+  const enOf = (x) => (typeof x === 'string' ? x : x.en);
+  const viOf = (x) => (typeof x === 'string' ? null : x.vi);
+  const exItem = (x, label) => el('li', { class: 'ex' }, sayBtn(enOf(x), label), enOf(x), vn(viOf(x), 'ex-vi'));
+  const useId = (term) => `ws-${term.replace(/\W+/g, '-')}`;
   function renderWord(v) {
-    const examples = [v.example, ...(v.examples || [])].filter(Boolean);
+    const examples = [{ en: v.example, vi: v.exampleVi }, ...(v.examples || [])];
     const extras = [];
     if (v.collocations && v.collocations.length) extras.push(el('div', { class: 'wf-row' }, el('span', { class: 'wf-label', text: 'Đi với' }),
-      el('span', { class: 'wf-items' }, v.collocations.map((c) => el('span', { class: 'colloc', text: c })))));
+      el('ul', { class: 'wf-list' }, v.collocations.map((c) => el('li', {}, el('span', { class: 'colloc', text: enOf(c) }), ' ', vn(viOf(c)))))));
     if (v.family && v.family.length) extras.push(el('div', { class: 'wf-row' }, el('span', { class: 'wf-label', text: 'Họ từ' }),
-      el('span', { class: 'wf-items' }, v.family.map((f) => el('span', { class: 'family' }, el('strong', { text: f.term }), f.pos ? el('span', { class: 'pos', text: ` ${f.pos}` }) : null, f.vi ? el('span', { class: 'muted', text: ` ${f.vi}` }) : null)))));
+      el('span', { class: 'wf-items' }, v.family.map((f) => el('span', { class: 'family' }, el('strong', { text: f.term }), f.pos ? el('span', { class: 'pos', text: ` ${f.pos}` }) : null, ' ', vn(f.vi))))));
     for (const [key, label] of [['phrasal', 'Cụm động từ'], ['idioms', 'Thành ngữ']]) {
       if (!v[key] || !v[key].length) continue;
       extras.push(el('div', { class: 'wf-row' }, el('span', { class: 'wf-label', text: label }),
-        el('ul', { class: 'wf-list' }, v[key].map((x) => el('li', {}, el('strong', { text: x.term }), el('span', { class: 'muted', text: ` — ${x.vi}` }),
-          x.example ? el('span', { class: 'ex' }, sayBtn(x.example, 'Nghe câu ví dụ'), x.example) : null)))));
+        el('ul', { class: 'wf-list' }, v[key].map((x) => el('li', {}, el('strong', { text: x.term }), ' ', vn(x.vi),
+          x.example ? el('span', { class: 'ex' }, sayBtn(x.example, 'Nghe câu ví dụ'), x.example, vn(x.exampleVi, 'ex-vi')) : null)))));
     }
+    const pat = v.pattern ? el('div', { class: 'pattern' },
+      el('p', { class: 'pattern-form' }, el('span', { class: 'wf-label', text: 'Mẫu câu' }), ' ', v.pattern.form),
+      v.pattern.vi ? el('p', { class: 'small' }, vn(v.pattern.vi)) : null,
+      v.pattern.examples && v.pattern.examples.length ? el('ul', { class: 'word-ex' }, v.pattern.examples.map((x) => exItem(x, 'Nghe câu mẫu'))) : null) : null;
+    // Use it straight away: a few sentences of the learner's own under every word (graded by the agent).
+    const id = useId(v.term);
+    const ta = el('textarea', { class: 'vsentence word-use-input', rows: 3, spellcheck: 'false', 'aria-label': `Đặt câu với ${v.term}`,
+      placeholder: `Viết 1–3 câu của bạn có dùng "${v.term}"${v.pattern ? ` theo mẫu ${v.pattern.form}` : ''}. Mỗi câu một dòng.` });
+    ta.value = state.responses[id] || '';
+    const tip = el('p', { class: 'vtip muted small', 'aria-live': 'polite' });
+    const upd = () => { state.responses[id] = ta.value; save(); tip.textContent = usedTip(ta.value, v.term, 'Có dùng từ — agent sẽ chấm và sửa câu cho bạn.'); };
+    ta.addEventListener('input', upd); upd();
+    const use = el('div', { class: 'word-use' }, el('p', { class: 'wf-label', text: 'Dùng ngay: đặt câu của bạn' }), ta, tip);
     return el('li', { class: 'word' },
       el('div', { class: 'word-head' }, sayBtn(v.term, `Nghe phát âm ${v.term}`),
         el('strong', { class: 'word-term', text: v.term }),
         v.ipa ? el('span', { class: 'ipa', text: v.ipa }) : null, v.pos ? el('span', { class: 'pos', text: v.pos }) : null,
-        el('span', { class: 'vi', text: v.vi })),
-      el('ul', { class: 'word-ex' }, examples.map((x) => el('li', { class: 'ex' }, sayBtn(x, 'Nghe câu ví dụ'), x))),
+        v.def ? el('span', { class: 'word-def', text: v.def }) : null,
+        vn(v.vi, 'vi')),
+      pat,
+      el('ul', { class: 'word-ex' }, examples.map((x) => exItem(x, 'Nghe câu ví dụ'))),
       extras,
-      v.note ? el('p', { class: 'word-note', text: v.note }) : null);
+      v.note ? el('p', { class: 'word-note', text: v.note }) : null,
+      use);
   }
   function renderVocab(vocab) {
     if (!vocab || !vocab.length) return null;
-    return el('div', { class: 'vocab' }, el('h3', { text: `Từ vựng (${vocab.length} từ)` }),
-      el('p', { class: 'muted small', text: 'Đọc to từng ví dụ, để ý từ đi với giới từ / danh từ nào. Học ít mà dùng được, rồi làm phần luyện bên dưới.' }),
+    const box = el('div', { class: 'vocab' });
+    const btn = el('button', { class: 'btn btn-quiet vi-toggle', type: 'button' });
+    const sync = () => {
+      const on = viPref();
+      box.dataset.vi = on ? 'on' : 'off';
+      btn.textContent = on ? 'Ẩn tiếng Việt' : 'Hiện tiếng Việt';
+      btn.setAttribute('aria-pressed', String(!on));
+    };
+    btn.addEventListener('click', () => { try { localStorage.setItem(VI_KEY, viPref() ? 'off' : 'on'); } catch (_) {} document.querySelectorAll('.vocab').forEach((b) => b.dispatchEvent(new Event('vi-sync'))); });
+    box.addEventListener('vi-sync', sync);
+    box.append(el('h3', {}, `Từ vựng (${vocab.length} từ)`, btn),
+      el('p', { class: 'muted small', text: 'Đọc tiếng Anh trước: định nghĩa tiếng Anh, mẫu câu, ví dụ. Chỉ nhìn tiếng Việt để kiểm tra khi chưa chắc. Học xong từ nào thì viết ngay vài câu của bạn bên dưới từ đó.' }),
       el('ol', { class: 'words' }, vocab.map(renderWord)));
+    sync();
+    return box;
   }
 
   // ---------- vocab practice (new words) and review (older words) ----------
-  const TYPE_VI = { cloze: 'Điền từ', wordform: 'Dạng từ', sentence: 'Tự đặt câu' };
-  function stemOf(term) { const t = term.toLowerCase().split(' ')[0]; return t.length > 5 ? t.slice(0, t.length - 2) : t; }
+  const TYPE_VI = { recall: 'Nhớ lại', define: 'Định nghĩa', cloze: 'Điền từ', wordform: 'Dạng từ', respond: 'Phản xạ',
+    paraphrase: 'Nói cách khác', translate: 'Dịch câu', sentence: 'Tự đặt câu' };
+  const MODELLED = ['respond', 'paraphrase', 'translate'];
+  const usedTip = (text, term, okMsg) => (!text.trim() ? '' : C.usesWord(text, term) ? okMsg : `Chưa thấy "${term}" (hoặc dạng của nó) trong câu.`);
   function renderVocabItem(item, n) {
     const cur = state.responses[item.id] || '';
     const result = el('div', { class: 'result', hidden: true });
     const li = el('li', { class: 'question vitem', 'data-qid': item.id, 'data-type': item.type },
       el('p', { class: 'prompt' }, el('span', { class: 'qn', text: `${n}.` }),
-        el('span', {}, el('span', { class: 'vtype', text: TYPE_VI[item.type] }), ' ', item.prompt,
+        el('span', {}, el('span', { class: 'vtype', text: TYPE_VI[item.type] }),
+          item.grammar ? el('span', { class: 'vtype vgrammar', text: item.grammar }) : null, ' ', item.prompt,
           item.hint ? el('span', { class: 'muted', text: ` (${item.hint})` }) : null)));
-    if (item.type === 'sentence') {
-      const ta = el('textarea', { class: 'vsentence', rows: 2, spellcheck: 'true', 'aria-label': `Câu ${n}`, placeholder: `Câu của bạn có dùng "${item.term}"…` });
+    if (item.type === 'sentence' || MODELLED.includes(item.type)) {
+      const tr = MODELLED.includes(item.type);
+      const ta = el('textarea', { class: 'vsentence', rows: 2, spellcheck: 'false', 'aria-label': `Câu ${n}`,
+        placeholder: tr ? `Viết câu tiếng Anh, dùng "${item.term}"…` : `Câu của bạn có dùng "${item.term}"…` });
       ta.value = cur;
       const tip = el('p', { class: 'vtip muted small', 'aria-live': 'polite' });
       const upd = () => {
         state.responses[item.id] = ta.value; save();
-        const t = ta.value.trim();
-        tip.textContent = !t ? '' : t.toLowerCase().includes(stemOf(item.term)) ? 'Có dùng từ — agent sẽ chấm xem dùng đúng chưa.' : `Chưa thấy "${item.term}" (hoặc dạng của nó) trong câu.`;
+        tip.textContent = usedTip(ta.value, item.term, tr ? 'Có dùng từ. Viết xong thì so với câu mẫu.' : 'Có dùng từ — agent sẽ chấm xem dùng đúng chưa.');
       };
       ta.addEventListener('input', upd);
       upd();
       li.append(ta, tip);
+      if (tr) {
+        const models = Array.isArray(item.model) ? item.model : [item.model];
+        const reveal = () => {
+          if (state.firstTry[item.id] == null) state.firstTry[item.id] = state.responses[item.id] || '';
+          state.vocabChecked[item.id] = true; save();
+          result.hidden = false;
+          result.replaceChildren(el('span', { class: 'muted small', text: 'Câu mẫu: ' }),
+            ...models.map((m) => el('span', { class: 'ex' }, sayBtn(m, 'Nghe câu mẫu'), m)),
+            el('span', { class: 'muted small', text: 'Tự so: đúng mẫu câu chưa, đúng dạng từ chưa? Sửa lại câu của bạn nếu cần — agent chấm lần viết đầu.' }));
+          btn.disabled = true;
+        };
+        const btn = el('button', { class: 'btn', type: 'button', text: 'So với câu mẫu', onclick: () => { if ((state.responses[item.id] || '').trim() || confirm('Bạn chưa viết gì. Vẫn xem câu mẫu?')) reveal(); } });
+        li.append(el('div', { class: 'vrow' }, btn), result);
+        if (state.vocabChecked[item.id]) setTimeout(reveal, 0);
+      }
       return li;
     }
     const input = el('input', { type: 'text', class: 'completion', 'aria-label': `Câu ${n}`, value: cur, autocomplete: 'off', spellcheck: 'false',
       oninput: (e) => { state.responses[item.id] = e.target.value; save(); } });
+    // Graded on the first check. A miss shows the answer and asks for it to be typed again:
+    // writing the right form once, straight after the mistake, is what fixes spelling and word form.
     const show = () => {
-      const ok = C.isCorrect({ type: 'completion', answer: item.answer }, state.responses[item.id]);
-      li.dataset.correct = String(ok);
+      const given = state.responses[item.id] || '';
+      if (state.firstTry[item.id] == null) state.firstTry[item.id] = given;
+      const first = C.isCorrect({ type: 'completion', answer: item.answer }, state.firstTry[item.id]);
+      const now = C.isCorrect({ type: 'completion', answer: item.answer }, given);
+      const ans = Array.isArray(item.answer) ? item.answer[0] : item.answer;
+      li.dataset.correct = String(first || now);
       result.hidden = false;
-      result.replaceChildren(el('strong', { text: ok ? '✓ Đúng' : `✗ Đáp án: ${Array.isArray(item.answer) ? item.answer[0] : item.answer}` }));
+      result.replaceChildren(el('strong', { text: first ? '✓ Đúng' : now ? `✓ Đã sửa: ${ans}` : `✗ Đáp án: ${ans} — gõ lại cho đúng rồi bấm Kiểm tra` }),
+        ...(item.why && !first ? [el('span', { class: 'muted small', text: ` ${item.why}` })] : []));
       state.vocabChecked[item.id] = true; save();
+      if (!first && !now) { input.select(); }
     };
     li.append(el('div', { class: 'vrow' }, input, el('button', { class: 'btn', type: 'button', text: 'Kiểm tra', onclick: show })), result);
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); show(); } });
     if (state.vocabChecked[item.id]) setTimeout(show, 0);
     return li;
   }
@@ -246,12 +335,103 @@
     return el('div', { class: 'vpractice' }, title ? el('h3', { text: title }) : null, lead ? el('p', { class: 'muted small', text: lead }) : null,
       el('ol', { class: 'qlist' }, items.map((it, i) => renderVocabItem(it, i + 1))));
   }
+  // End-of-lesson recall, built from the lesson's own words: the same patterns, asked again
+  // after the skill work, with nothing on screen to copy from.
+  function recapItems() {
+    if (L.type === 'assessment') return [];
+    return L.sections.flatMap((sec) => sec.vocab || []).map((v) => {
+      const source = (v.pattern && v.pattern.examples && v.pattern.examples[0] && enOf(v.pattern.examples[0])) || v.example;
+      const b = C.blankWord(source, v.term) || (v.pattern && C.blankWord(v.pattern.form, v.term));
+      return b && { id: `rc-${v.term.replace(/\W+/g, '-')}`, term: v.term, type: 'recall', prompt: b.text, answer: b.answers, hint: v.vi };
+    }).filter(Boolean);
+  }
+  function renderRecap() {
+    const items = recapItems();
+    if (!items.length) return null;
+    return el('section', { class: 'lesson-section recap', 'data-skill': 'assessment' },
+      el('h2', {}, el('span', { class: 'chip', 'data-skill': 'assessment', text: 'Nhớ lại cuối buổi' }), el('span', { class: 'muted', text: ` ${items.length} từ hôm nay` })),
+      el('p', { class: 'intro', text: 'Làm sau khi xong bài, đừng cuộn lên xem lại. Nhớ lại sau một quãng nghỉ là bước giúp nhớ lâu nhất trong cả buổi. Ngày mai các từ này quay lại trong phần ôn.' }),
+      renderVocabItems(items, null, null));
+  }
   function renderReview(items) {
     if (!items || !items.length) return null;
-    return el('section', { class: 'lesson-section review', 'data-skill': 'assessment' },
-      el('h2', {}, el('span', { class: 'chip', 'data-skill': 'assessment', text: 'Ôn từ cũ' }), el('span', { class: 'muted', text: ` ${new Set(items.map((x) => x.term)).size} từ đến hạn ôn` })),
-      el('p', { class: 'intro', text: 'Khởi động 5 phút: nhớ lại từ đã học mà không xem lại bài cũ. Nhớ ra được thì từ sẽ quay lại sau lâu hơn (3 → 7 → 14 → 30 → 60 ngày); quên thì ôn lại vào ngày mai.' }),
+    const weekly = L.type === 'review';
+    const ink = weekly ? 'review' : 'assessment';
+    return el('section', { class: 'lesson-section review', 'data-skill': ink },
+      el('h2', {}, el('span', { class: 'chip', 'data-skill': ink, text: weekly ? 'Từ vựng cả tuần' : 'Ôn từ cũ' }), el('span', { class: 'muted', text: ` ${new Set(items.map((x) => x.term)).size} từ` })),
+      el('p', { class: 'intro', text: weekly
+        ? 'Dùng lại các từ của cả tuần trong câu mới, theo ngữ pháp đã học. Làm mà không mở lại bài cũ; từ nào sai sẽ quay lại sớm.'
+        : 'Khởi động 5 phút: nhớ lại từ đã học mà không xem lại bài cũ. Nhớ ra được thì từ sẽ quay lại sau lâu hơn (3 → 7 → 14 → 30 → 60 ngày); quên thì ôn lại vào ngày mai.' }),
       renderVocabItems(items, null, null));
+  }
+  // Weekly review: the week's grammar points and the learner's own recurring mistakes, read before the drills.
+  function renderWeekly(w) {
+    if (!w) return null;
+    return el('section', { class: 'lesson-section', 'data-skill': 'review' },
+      el('h2', {}, el('span', { class: 'chip', 'data-skill': 'review', text: 'Tuần này' }), el('span', { class: 'muted', text: ` ${(w.lessons || []).length} bài` })),
+      el('p', { class: 'intro', text: 'Đọc lại các điểm ngữ pháp của tuần và đọc to từng câu đúng trong phần lỗi của bạn, rồi làm bài ôn bên dưới.' }),
+      (w.grammar || []).map(renderGrammar),
+      w.mistakes && w.mistakes.length ? [el('h3', { text: 'Lỗi của bạn trong tuần' }), el('ul', { class: 'corrections' }, w.mistakes.map((m) =>
+        el('li', {}, el('del', { text: m.original }), el('ins', {}, sayBtn(m.better, 'Nghe câu đúng'), m.better), m.why ? el('span', { class: 'why', text: m.why }) : null)))] : null);
+  }
+
+  // ---------- thinking in English ----------
+  // Think aloud: speak at once about the day's topic, no notes. Same recorder as Speaking (id "ta").
+  function renderThinkAloud(t) {
+    if (!t) return null;
+    const secs = t.seconds || 90;
+    const st = () => state.speaking.ta || {};
+    const out = el('p', { class: 'muted small', 'aria-live': 'polite' });
+    const show = () => {
+      const s = st();
+      out.textContent = s.durationSec ? `${C.countWords(s.transcript)} từ trong ${mmss(s.durationSec)} · khoảng ${C.wpm(s.transcript, s.durationSec)} từ/phút` : '';
+    };
+    const sp = speakingItem('ta', 0, t.prompt, { onStop: show });
+    show();
+    return el('section', { class: 'lesson-section fluency', 'data-skill': 'speaking' },
+      el('h2', {}, el('span', { class: 'chip', 'data-skill': 'speaking', text: 'Think aloud' }), el('span', { class: 'muted', text: ` ${secs} giây · không chuẩn bị` })),
+      el('p', { class: 'intro', text: `Đọc câu hỏi, bấm Ghi âm và nói ngay khoảng ${secs} giây. Không viết nháp, không dịch trong đầu: thiếu từ thì nói vòng ("the thing you use to…"), cứ nói tiếp. Agent chấm độ trôi chảy, không chấm điểm IELTS.` }),
+      el('ol', { class: 'speak-list' }, sp.item), out);
+  }
+  // Free writing: timed, no going back. Deleting is blocked while the clock runs.
+  function renderFreeWrite(f) {
+    if (!f) return null;
+    const total = (f.minutes || 5) * 60;
+    const fw = state.freeWrite = state.freeWrite || { text: '', secondsUsed: 0 };
+    const ta = el('textarea', { class: 'essay free-write', rows: 8, spellcheck: 'false', 'aria-label': 'Viết tự do', readonly: '', placeholder: 'Bấm Bắt đầu rồi viết liên tục bằng tiếng Anh…' });
+    ta.value = fw.text;
+    const clockOut = el('span', { class: 'clock', text: mmss(Math.max(0, total - fw.secondsUsed)) });
+    const msg = el('span', { class: 'muted small', 'aria-live': 'polite' });
+    const btn = el('button', { class: 'btn', type: 'button', text: fw.secondsUsed >= total ? 'Hết giờ' : fw.secondsUsed ? 'Viết tiếp' : 'Bắt đầu' });
+    const stats = () => { msg.textContent = fw.secondsUsed ? `${C.countWords(fw.text)} từ · ${C.wpm(fw.text, fw.secondsUsed)} từ/phút` : ''; };
+    let handle = null;
+    const finish = () => { clearInterval(handle); handle = null; ta.readOnly = true; btn.textContent = 'Hết giờ'; btn.disabled = true; clockOut.dataset.over = 'true'; stats(); save(); };
+    if (fw.secondsUsed >= total) { btn.disabled = true; clockOut.dataset.over = 'true'; }
+    btn.addEventListener('click', () => {
+      if (handle) return;
+      ta.readOnly = false; ta.focus(); btn.disabled = true; btn.textContent = 'Đang viết';
+      handle = setInterval(() => { fw.secondsUsed += 1; clockOut.textContent = mmss(Math.max(0, total - fw.secondsUsed)); if (fw.secondsUsed >= total) finish(); else if (fw.secondsUsed % 5 === 0) save(); }, 1000);
+    });
+    ta.addEventListener('keydown', (e) => {
+      if (handle && (e.key === 'Backspace' || e.key === 'Delete')) { e.preventDefault(); msg.textContent = 'Đừng xoá — sai cũng cứ viết tiếp.'; }
+    });
+    ta.addEventListener('input', () => { fw.text = ta.value; save(); });
+    stats();
+    return el('section', { class: 'lesson-section fluency', 'data-skill': 'writing' },
+      el('h2', {}, el('span', { class: 'chip', 'data-skill': 'writing', text: 'Viết tự do' }), el('span', { class: 'muted', text: ` ${total / 60} phút · không tra từ, không xoá` })),
+      el('p', { class: 'intro', text: 'Viết liên tục bằng tiếng Anh cho đến hết giờ. Không tra từ, không dịch, không xoá (phím xoá bị khoá khi đồng hồ chạy). Thiếu từ thì diễn đạt cách khác. Mục tiêu là số từ tăng dần qua từng tuần.' }),
+      el('div', { class: 'prompt-box', text: f.prompt }),
+      el('div', { class: 'writebar' }, el('span', { class: 'timer' }, el('span', { class: 'muted', text: 'Còn' }), clockOut, btn), msg),
+      ta);
+  }
+  // Gist: one English sentence about what was read or heard.
+  function renderGist(g, idx) {
+    if (!g) return null;
+    const id = `gist-${idx}`;
+    const ta = el('textarea', { class: 'vsentence gist-input', rows: 2, spellcheck: 'false', 'aria-label': 'Ý chính bằng một câu tiếng Anh', placeholder: 'One sentence, in your own words…' });
+    ta.value = state.responses[id] || '';
+    ta.addEventListener('input', () => { state.responses[id] = ta.value; save(); });
+    return el('div', { class: 'gist' }, el('h3', { text: 'Gist' }), el('p', { class: 'prompt', text: g.prompt }), ta);
   }
 
   function renderGrammar(g) {
@@ -521,32 +701,94 @@
       el('h3', { text: 'Part 3' }), el('ol', { class: 'speak-list' }, b.part3.map((q) => speakingItem(q.id, 3, q.q).item)));
   }
 
-  function renderSection(s, idx) {
-    const body = s.skill === 'listening' ? renderListening(s.listening, s.skill)
+  // part: 'all' (one sitting), 'study' (words, grammar, practice) or 'work' (the skill itself)
+  function renderSection(s, idx, part) {
+    const study = part !== 'work';
+    const work = part !== 'study';
+    const body = !work ? null : s.skill === 'listening' ? renderListening(s.listening, s.skill)
       : s.skill === 'reading' ? renderReading(s.reading, s.skill)
         : s.skill === 'writing' ? renderWriting(s.writing, idx)
           : renderSpeaking(s.speaking);
     return el('section', { class: 'lesson-section', 'data-skill': s.skill },
-      el('h2', {}, el('span', { class: 'chip', 'data-skill': s.skill, text: SKILL_VI[s.skill] }), L.type === 'assessment' ? el('span', { text: ` Phần ${idx + 1}` }) : null),
-      s.intro ? el('p', { class: 'intro', text: s.intro }) : null,
-      renderVocab(s.vocab),
-      renderVocabItems(s.practice, 'Luyện dùng từ', 'Ưu tiên dùng đúng hơn là thuộc nhiều: điền từ, đổi dạng từ, rồi tự đặt câu về chính bạn.'),
-      renderGrammar(s.grammar), body);
+      el('h2', {}, el('span', { class: 'chip', 'data-skill': s.skill, text: SKILL_VI[s.skill] }),
+        L.type === 'assessment' ? el('span', { text: ` Phần ${idx + 1}` }) : null,
+        part === 'study' ? el('span', { class: 'muted', text: ' Từ vựng & ngữ pháp' }) : null),
+      work && s.intro ? el('p', { class: 'intro', text: s.intro }) : null,
+      study ? renderVocab(s.vocab) : null,
+      study ? renderGrammar(s.grammar) : null,
+      study ? renderVocabItems(s.practice, 'Luyện dùng từ', 'Cố làm mà không cuộn lên xem thẻ. Đi từ dễ đến khó: nhớ lại → điền vào câu → đổi dạng từ → trả lời và nói lại bằng tiếng Anh → dịch câu theo ngữ pháp → tự viết câu. Sai thì gõ lại cho đúng ngay.') : null,
+      body,
+      work ? renderGist(s.gist, idx) : null);
   }
+
+  // Tabs for the two sittings; blocks carry data-session and are hidden when not in the current one.
+  function renderSessionTabs() {
+    if (!L.sessions) return null;
+    const tabs = el('div', { class: 'session-tabs', role: 'tablist', 'aria-label': 'Buổi học' });
+    const sync = () => {
+      tabs.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.session === curSession)));
+      root.querySelectorAll('[data-session]:not(button)').forEach((n) => { n.hidden = n.dataset.session !== curSession; });
+    };
+    for (const k of ['morning', 'evening']) {
+      tabs.append(el('button', { type: 'button', role: 'tab', 'data-session': k, onclick: () => {
+        if (k === curSession) return;
+        timerKey.prev = timerKey();
+        curSession = k; state.session = k; save(); clock.swap(); sync(); window.scrollTo(0, 0);
+      } }, el('strong', { text: SESSION_VI[k] }), el('span', { class: 'muted', text: ` ${L.sessions[k]} phút` })));
+    }
+    setTimeout(sync, 0);
+    return el('div', { class: 'sessions' }, tabs,
+      el('p', { class: 'muted small', text: 'Sáng: ôn từ cũ, nói 90 giây, học từ mới và luyện dùng từ. Tối: làm bài kỹ năng, viết tự do 5 phút, rồi nhớ lại từ của buổi sáng và nộp bài. Làm cả hai buổi trên cùng một thiết bị (bài làm lưu trên máy này cho đến khi nộp).' }));
+  }
+  function morningDone() {
+    return el('section', { class: 'lesson-section session-end', 'data-skill': 'assessment' },
+      el('h2', { text: 'Xong buổi sáng' }),
+      el('p', { class: 'intro', text: 'Bài làm đã được lưu trên máy này. Tối nay quay lại để làm phần còn lại; cuối buổi tối mới nộp bài. Trong ngày, thử dùng 1–2 từ mới khi nói hoặc nhắn tin bằng tiếng Anh.' }),
+      el('button', { class: 'btn', type: 'button', text: 'Sang buổi tối', onclick: () => root.querySelector('.session-tabs [data-session="evening"]').click() }));
+  }
+  const inSession = (node, k) => { if (node && L.sessions) node.dataset.session = k; return node; };
+  // On paper both sittings print one after the other, each under its own heading.
+  const printTitle = (k) => inSession(el('h2', { class: 'print-only session-title' },
+    `${SESSION_VI[k]} · ${L.sessions[k]} phút`), k);
 
   // ---------- answers ----------
   function collectVocab() {
+    const uses = L.sections.flatMap((sec) => sec.vocab || []).map((v) => ({ id: useId(v.term), term: v.term, type: 'sentence',
+      prompt: `Đặt câu với "${v.term}"${v.pattern ? ` (${v.pattern.form})` : ''}` })).filter((u) => (state.responses[u.id] || '').trim());
     const items = [
+      ...uses.map((it) => ['use', it]),
       ...(L.review || []).map((it) => ['review', it]),
       ...L.sections.flatMap((sec) => (sec.practice || []).map((it) => ['practice', it])),
+      ...recapItems().map((it) => ['recap', it]),
     ];
     if (!items.length) return null;
     return items.map(([kind, it]) => {
-      const given = state.responses[it.id] || '';
-      const auto = it.type !== 'sentence';
-      return { id: it.id, kind, term: it.term, type: it.type, prompt: it.prompt, given,
-        correct: auto ? C.isCorrect({ type: 'completion', answer: it.answer }, given) : null, expected: auto ? it.answer : null };
+      const given = state.firstTry[it.id] != null ? state.firstTry[it.id] : (state.responses[it.id] || '');
+      const auto = it.type !== 'sentence' && it.type !== 'translate';
+      const out = { id: it.id, kind, term: it.term, type: it.type, prompt: it.prompt, given,
+        correct: auto ? C.isCorrect({ type: 'completion', answer: it.answer }, given) : null,
+        expected: auto ? it.answer : it.type === 'translate' ? it.model : null };
+      const fixed = state.responses[it.id] || '';
+      if (state.firstTry[it.id] != null && fixed !== given) out.revised = fixed;
+      return out;
     });
+  }
+  function collectFluency() {
+    const f = L.fluency;
+    if (!f) return null;
+    const out = {};
+    if (f.thinkAloud) {
+      const st = state.speaking.ta || {};
+      out.thinkAloud = { id: 'ta', prompt: f.thinkAloud.prompt, transcript: st.transcript || '', durationSec: st.durationSec || 0,
+        audio: Array.from({ length: st.clips || 0 }, (_, i) => `recordings/${L.id}/${clipName('ta', i + 1)}`),
+        wpm: C.wpm(st.transcript, st.durationSec) };
+    }
+    if (f.freeWrite) {
+      const fw = state.freeWrite || { text: '', secondsUsed: 0 };
+      out.freeWrite = { prompt: f.freeWrite.prompt, text: fw.text, wordCount: C.countWords(fw.text), secondsUsed: fw.secondsUsed,
+        wpm: C.wpm(fw.text, fw.secondsUsed) };
+    }
+    return out;
   }
   function collectAnswers() {
     return {
@@ -555,6 +797,7 @@
       submittedAt: new Date().toISOString(),
       timeSpentSec: state.timeSpentSec,
       vocab: collectVocab(),
+      fluency: collectFluency(),
       sections: L.sections.map((s, idx) => {
         const b = s[s.skill];
         let objective = null;
@@ -575,7 +818,8 @@
             return { id, part, prompt, transcript: st.transcript || '', durationSec: st.durationSec || 0, audio };
           });
         }
-        return { skill: s.skill, objective, selfReported: sr, writing, speaking };
+        const gist = s.gist ? (state.responses[`gist-${idx}`] || '') : null;
+        return { skill: s.skill, objective, selfReported: sr, writing, speaking, gist };
       }),
     };
   }
@@ -590,8 +834,9 @@
       btn.disabled = true;
       try {
         const files = [];
-        for (const sec of answers.sections) {
-          for (const it of sec.speaking || []) {
+        const ta = answers.fluency && answers.fluency.thinkAloud;
+        for (const items of [...answers.sections.map((sec) => sec.speaking || []), ta ? [ta] : []]) {
+          for (const it of items) {
             for (let n = 1; n <= it.audio.length; n++) {
               const c = window.AudioClips && await window.AudioClips.get(L.id, it.id, n).catch(() => null);
               if (c) files.push({ path: it.audio[n - 1], blob: c.blob });
@@ -629,7 +874,20 @@
 
   // ---------- mount ----------
   (document.querySelector('.site-header') || root).after(clock.bar);
-  root.append(renderHeader(), feedbackBox, renderReview(L.review), ...L.sections.map(renderSection), renderSubmit());
+  const flu = L.fluency || {};
+  const blocks = L.sessions ? [
+    renderHeader(), renderSessionTabs(), feedbackBox,
+    printTitle('morning'),
+    inSession(renderReview(L.review), 'morning'), inSession(renderThinkAloud(flu.thinkAloud), 'morning'),
+    ...L.sections.map((s, i) => inSession(renderSection(s, i, 'study'), 'morning')), inSession(morningDone(), 'morning'),
+    printTitle('evening'),
+    ...L.sections.map((s, i) => inSession(renderSection(s, i, 'work'), 'evening')),
+    inSession(renderFreeWrite(flu.freeWrite), 'evening'), inSession(renderRecap(), 'evening'), inSession(renderSubmit(), 'evening'),
+  ] : [
+    renderHeader(), feedbackBox, renderThinkAloud(flu.thinkAloud), renderWeekly(L.weekly), renderReview(L.review),
+    ...L.sections.map((s, i) => renderSection(s, i, 'all')), renderFreeWrite(flu.freeWrite), renderRecap(), renderSubmit(),
+  ];
+  root.append(...blocks.filter(Boolean));
   loadFeedback();
   if (window.Submit && window.Submit.mountFolderPill) window.Submit.mountFolderPill(document.getElementById('folder-slot'));
 

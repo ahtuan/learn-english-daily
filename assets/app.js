@@ -5,13 +5,13 @@
   const LEVELS = (window.PROGRESS && window.PROGRESS.levels) || {};
   const LESSONS = window.LESSONS || [];
   const TODAY = C.todayLocal(PLAN.timezone);
-  // On weekends the calendar opens on the coming week.
-  const HOME_D = C.weekdayOf(TODAY) > 5 ? C.addDays(TODAY, 8 - C.weekdayOf(TODAY)) : TODAY;
+  // On Sunday the calendar opens on the coming week (Saturday still shows this week's review).
+  const HOME_D = C.weekdayOf(TODAY) === 7 ? C.addDays(TODAY, 1) : TODAY;
 
-  const SKILL_VI = { listening: 'Nghe', reading: 'Đọc', writing: 'Viết', speaking: 'Nói', assessment: 'Đánh giá' };
+  const SKILL_VI = { listening: 'Nghe', reading: 'Đọc', writing: 'Viết', speaking: 'Nói', assessment: 'Đánh giá', review: 'Ôn tuần' };
   const DAY_VI = ['', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
   const STATUS_VI = { todo: 'Chưa làm', submitted: 'Đã nộp', graded: 'Đã chấm' };
-  const FILTERS = ['all', 'listening', 'reading', 'writing', 'speaking', 'assessment'];
+  const FILTERS = ['all', 'listening', 'reading', 'writing', 'speaking', 'assessment', 'review'];
   const VIEWS = { week: 'Tuần', month: 'Tháng', list: 'Danh sách' };
 
   const byDate = {};
@@ -68,8 +68,9 @@
     if (p.kind === 'none') return [];
     return [{
       id: p.id, date: iso, planned: true, type: p.kind,
-      skill: p.kind === 'assessment' ? 'assessment' : p.skill,
-      title: p.kind === 'assessment' ? `Đánh giá phần ${p.part}${p.baseline ? ' (đầu vào)' : ''}: ${p.skills.map((s) => SKILL_VI[s]).join(' + ')}` : `Bài ${SKILL_VI[p.skill].toLowerCase()}`,
+      skill: p.kind === 'assessment' ? 'assessment' : p.kind === 'review' ? 'review' : p.skill,
+      title: p.kind === 'assessment' ? `Đánh giá phần ${p.part}${p.baseline ? ' (đầu vào)' : ''}: ${p.skills.map((s) => SKILL_VI[s]).join(' + ')}`
+        : p.kind === 'review' ? 'Ôn lại cả tuần: từ vựng, ngữ pháp, lỗi hay gặp' : `Bài ${SKILL_VI[p.skill].toLowerCase()}`,
     }];
   }
 
@@ -96,8 +97,8 @@
           el('span', { text: `${real.minutes} phút` }),
           el('span', { class: 'badge-status', 'data-status': statusOf(real), text: STATUS_VI[statusOf(real)] })));
       box.append(left, el('a', { class: 'btn btn-primary', href: real.file, text: statusOf(real) === 'todo' ? 'Bắt đầu học' : 'Mở bài' }));
-    } else if (wd > 5) {
-      left.append(el('h1', { text: 'Cuối tuần — nghỉ hoặc ôn lại' }),
+    } else if (C.planForDate(PLAN, TODAY, LEVELS).kind === 'none' && wd > 5) {
+      left.append(el('h1', { text: 'Chủ nhật — nghỉ' }),
         el('div', { class: 'meta', text: 'Bài tiếp theo có lúc 05:00 sáng thứ Hai.' }));
       box.append(left);
     } else {
@@ -143,7 +144,7 @@
   function renderWeek(view) {
     const mon = mondayOf(state.d);
     const grid = el('div', { class: 'week' });
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 6; i++) {
       const iso = C.addDays(mon, i);
       const item = itemsFor(iso)[0];
       const tag = item && !item.planned ? 'a' : 'div';
@@ -159,7 +160,7 @@
       }
       grid.append(day);
     }
-    grid.append(el('div', { class: 'day weekend' }, el('div', { class: 'dname', text: 'T7 · CN' }), el('div', { class: 'title', text: 'Nghỉ / ôn lại' })));
+    grid.append(el('div', { class: 'day weekend' }, el('div', { class: 'dname', text: 'CN' }), el('div', { class: 'title', text: 'Nghỉ' })));
     view.append(grid);
   }
 

@@ -144,12 +144,39 @@
           el('td', { text: c.due <= TODAY ? 'hôm nay' : fmt(c.due) }), el('td', { text: String(c.lapses || 0) }))))) : null);
   }
 
+  // ---------- thinking in English ----------
+  // Speed of unprepared speaking and writing, and how much of the practice was English-only.
+  function fluency() {
+    const F = (P.fluency || []).slice();
+    const STAGE = { 1: 'Song ngữ (hướng dẫn Việt + Anh)', 2: 'Hướng dẫn và nhận xét bằng tiếng Anh', 3: 'Tiếng Anh + tóm tắt ý chính bằng tiếng Anh' };
+    const stage = el('p', { class: 'muted', text: `Giai đoạn ngôn ngữ hiện tại: ${STAGE[C.languageStage(P.levels)]}.` });
+    if (!F.length) return el('div', {}, stage, el('p', { class: 'muted', text: 'Chưa có số liệu. Mỗi bài có 90 giây Think aloud và 5 phút viết tự do; sau khi chấm, tốc độ nói / viết hiện ở đây để thấy bạn nghĩ bằng tiếng Anh nhanh dần.' }));
+    const last = (k) => { const x = F.filter((f) => f[k] != null); return x.length ? x[x.length - 1][k] : null; };
+    const first = (k) => { const x = F.filter((f) => f[k] != null); return x.length ? x[0][k] : null; };
+    const trend = (k) => { const a = first(k), b = last(k); return a != null && b != null && F.filter((f) => f[k] != null).length > 1 ? ` (${b - a >= 0 ? '+' : ''}${b - a} từ lần đầu)` : ''; };
+    const recent = F.slice(-5).filter((f) => f.englishShare != null);
+    const share = recent.length ? Math.round(100 * recent.reduce((a, f) => a + f.englishShare, 0) / recent.length) : null;
+    const cell = (v, unit) => (v == null ? '—' : `${v}${unit || ''}`);
+    return el('div', {}, stage,
+      el('div', { class: 'stats' },
+        el('div', {}, el('span', { class: 'big', text: cell(last('speakWpm')) }), el('span', { class: 'muted', text: `từ/phút khi nói${trend('speakWpm')}` })),
+        el('div', {}, el('span', { class: 'big', text: cell(last('writeWpm')) }), el('span', { class: 'muted', text: `từ/phút khi viết tự do${trend('writeWpm')}` })),
+        el('div', {}, el('span', { class: 'big', text: cell(last('writeWords')) }), el('span', { class: 'muted', text: 'từ trong 5 phút viết' })),
+        el('div', {}, el('span', { class: 'big', text: cell(share, '%') }), el('span', { class: 'muted', text: 'bài luyện hoàn toàn bằng tiếng Anh (5 bài gần nhất)' }))),
+      el('table', { class: 'atable' },
+        el('thead', {}, el('tr', {}, el('th', { text: 'Ngày' }), el('th', { text: 'Nói (từ/phút)' }), el('th', { text: 'Viết (từ/phút)' }), el('th', { text: 'Số từ viết' }), el('th', { text: 'Luyện bằng tiếng Anh' }))),
+        el('tbody', {}, F.slice(-10).reverse().map((f) => el('tr', {},
+          el('td', { text: fmt(f.date) }), el('td', { text: cell(f.speakWpm) }), el('td', { text: cell(f.writeWpm) }),
+          el('td', { text: cell(f.writeWords) }), el('td', { text: f.englishShare == null ? '—' : `${Math.round(f.englishShare * 100)}%` }))))));
+  }
+
   root.append(
     el('section', { class: 'today' }, el('div', {}, el('div', { class: 'when', text: `Mục tiêu: IELTS ${target.toFixed(1)} mỗi kỹ năng` }), el('h1', { text: 'Tiến độ' }))),
     cards(),
     el('h2', { class: 'sec', text: 'Band qua các lần đánh giá' }), chart(),
     stats(),
     el('h2', { class: 'sec', text: 'Từ vựng — lịch ôn' }), vocab(),
+    el('h2', { class: 'sec', text: 'Thinking in English' }), fluency(),
     el('h2', { class: 'sec', text: 'Các lần đánh giá' }), assessmentsTable() || el('p', { class: 'muted', text: 'Chưa có.' }),
     el('h2', { class: 'sec', text: 'Nhận xét gần đây' }), recentFeedback());
 })();

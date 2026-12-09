@@ -22,6 +22,7 @@ off-register second ink behind it (`--misregister`), the one loud move per page.
 | Writing | `--ink-writing` (fluoro pink) | `--text-writing` |
 | Speaking | `--ink-speaking` (orange) | `--text-speaking` |
 | Assessment | `--ink-assessment` (yellow) | `--color-ink` |
+| Weekly review | `--ink-review` (violet) | `--text-review` |
 
 Any element with `data-skill="…"` gets `--ink` (fill), `--tx` (text) and `--on` (text on the fill).
 

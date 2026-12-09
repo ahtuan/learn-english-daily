@@ -39,3 +39,11 @@ test('date helpers', () => {
   assert.equal(C.addDays('2026-12-31', 1), '2027-01-01');
   assert.equal(C.daysBetween('2026-12-07', '2026-12-21'), 14);
 });
+
+test('weeklyReview puts a review on its day; without it weekends stay free', () => {
+  const p = Object.assign({}, plan, { weeklyReview: { day: 6 } });
+  assert.deepEqual(C.planForDate(p, '2026-12-12', L), { kind: 'review', id: '2026-12-12-review' });
+  assert.equal(C.planForDate(p, '2026-12-13', L).kind, 'none');
+  assert.equal(C.planForDate(plan, '2026-12-12', L).kind, 'none');
+  assert.equal(C.planForDate(p, '2026-12-09', L).skill, 'writing');
+});

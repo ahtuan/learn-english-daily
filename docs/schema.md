@@ -18,16 +18,41 @@ The agent writes this as JSON. `node scripts/add-lesson.js <file.json>` renders 
   "schemaVersion": 1,
   "id": "2026-12-10-reading",
   "date": "2026-12-10",
-  "type": "lesson",                 // "lesson" | "assessment"
+  "type": "lesson",                 // "lesson" | "assessment" | "review" (Saturday weekly review)
   "part": null,                     // 1 | 2 for assessments
   "title": "Urban heat islands",
   "band": 6.5,                      // target band
   "cefr": "B2",
-  "minutes": 45,
+  "minutes": 85,
+  "sessions": { "morning": 40, "evening": 45 },   // optional, must add up to minutes: the page splits the lesson into two sittings
   "focus": "Matching headings + T/F/NG",
   "sections": [ /* Section; a lesson has exactly 1, an assessment has 2 */ ],
-  "review": [ /* VocabItem: older words due for review (from today.js vocabDue); optional, omit on assessments */ ]
+  "review": [ /* VocabItem: older words due for review (from today.js vocabDue); optional, omit on assessments */ ],
+  "fluency": {                      // thinking in English, every lesson (optional for older lessons and assessments)
+    "thinkAloud": { "prompt": "How did you get here this morning? Would you change it?", "seconds": 90 },  // opens the lesson
+    "freeWrite": { "prompt": "Describe one change to your city's transport you'd like to see.", "minutes": 5 }  // after the skill work
+  }
 }
+```
+
+With `sessions`, the morning shows the old-word review, think aloud, new words, grammar and word practice;
+the evening shows the skill work, gist, free writing, the end-of-day recall and the submit button. Each sitting
+has its own study clock; the lesson is submitted once, in the evening.
+
+A weekly review (`type: "review"`, id `<date>-review`) has `sections: []`, required `review` items and:
+
+```json
+"weekly": {
+  "lessons": ["2026-12-07-listening", "2026-12-08-reading"],
+  "grammar": [{ "title": "Although / while + clause", "explanationVi": "…", "examples": ["…"] }],
+  "mistakes": [{ "original": "must to tackle", "better": "must tackle", "why": "modal + bare verb" }]
+}
+```
+
+Its feedback has `sections: []`.
+
+Think aloud records like a speaking question (id `ta`, clips `recordings/<id>/ta-N.webm`, transcribed by
+`./sync.sh`). Free writing is timed; deleting is blocked while the clock runs.
 ```
 
 ### Section
@@ -39,6 +64,7 @@ The agent writes this as JSON. `node scripts/add-lesson.js <file.json>` renders 
   "vocab": [Word],
   "practice": [VocabItem],          // optional: makes the learner USE this section's words
   "grammar": { "title": "Passive with modal verbs", "explanationVi": "…", "examples": ["…"] },   // or null
+  "gist": { "prompt": "In one English sentence, what is the passage mainly about?" },        // optional (reading/listening)
   "reading":   { /* Body for this skill, key = skill id */ }
 }
 ```
@@ -49,16 +75,29 @@ Required: `term`, `vi`, `example`. Everything else is optional but expected in l
 
 ```json
 {
-  "term": "mitigate", "ipa": "/ˈmɪtɪɡeɪt/", "pos": "verb", "vi": "giảm nhẹ",
+  "term": "mitigate", "def": "to make something bad less harmful or serious", "ipa": "/ˈmɪtɪɡeɪt/", "pos": "verb", "vi": "giảm nhẹ",
   "example": "Planting street trees can mitigate the urban heat island effect.",
-  "examples": ["Many cities try to mitigate flood risk by restoring wetlands.",
-               "Personally, I think working from home helps mitigate traffic congestion."],
-  "collocations": ["mitigate the impact of", "mitigate risks"],
+  "exampleVi": "Trồng cây đường phố có thể giảm hiệu ứng đảo nhiệt đô thị.",
+  "examples": [{ "en": "Many cities try to mitigate flood risk by restoring wetlands.", "vi": "Nhiều thành phố cố giảm nguy cơ lũ bằng cách khôi phục vùng đất ngập nước." },
+               { "en": "Personally, I think working from home helps mitigate traffic congestion.", "vi": "…" }],
+  "collocations": [{ "en": "mitigate the impact of", "vi": "giảm nhẹ tác động của" }, { "en": "mitigate risks", "vi": "giảm rủi ro" }],
   "family": [{ "term": "mitigation", "pos": "noun", "vi": "sự giảm nhẹ" }],
   "phrasal": [{ "term": "cut down on", "vi": "cắt giảm", "example": "Households can cut down on energy use." }],
   "idioms": [{ "term": "nip something in the bud", "vi": "ngăn từ trong trứng nước", "example": "…" }],
-  "note": "Vietnamese: common mistake / register / grammar pattern (mitigate + problem, never + person)."
+  "note": "Vietnamese: common mistake / register / grammar pattern (mitigate + problem, never + person).",
+  "pattern": { "form": "mitigate the impact of + N", "vi": "giảm nhẹ tác động của…",
+               "examples": ["Trees mitigate the impact of extreme heat.", "We need to mitigate the impact of tourism."] }
 }
+```
+
+`examples`, `collocations` and `pattern.examples` items are a string or `{ "en", "vi" }` (the page shows
+`vi` under the English); `exampleVi` glosses `example`; `phrasal` / `idioms` items may have `exampleVi`.
+Under every word the page has a box where the learner writes their own sentences with it straight
+away (answers kind `use`, id `ws-<term>`).
+
+`pattern` is the chunk the word is learned in: `form` (required in a pattern) is a reusable frame with
+its grammar, `examples` use it exactly. The page shows it first on the card, and builds the
+end-of-lesson recall by blanking the word in `examples[0]` (or `example`), so the word must appear there.
 ```
 
 ### VocabItem (practice and review)
@@ -67,10 +106,17 @@ Required: `term`, `vi`, `example`. Everything else is optional but expected in l
 { "id": "v1", "term": "mitigate", "type": "cloze", "prompt": "Green roofs can ___ the effects of heat.", "answer": "mitigate", "hint": "giảm nhẹ" }
 ```
 
-- `type`: `cloze` (fill the word, any form) and `wordform` (prompt gives the base word in capitals,
+- `type`: `define` (an English definition → the word), `recall` (Vietnamese meaning + the pattern with
+  the word blanked, write the word), `cloze`
+  (fill the word, any form) and `wordform` (prompt gives the base word in capitals,
   learner writes the right form) need `answer` (string or array of accepted strings) and are checked
   in the browser like completion questions. `sentence`: the learner writes their own sentence using
-  the word; no `answer`, the agent grades it.
+  the word; no `answer`, the agent grades it. `respond` (an English situation to react to in one
+  sentence with the word), `paraphrase` (an English sentence to say another way with the word) and
+  `translate` (a Vietnamese sentence to put into English with the word) need `model` (string or array: natural English versions), shown after the attempt;
+  the agent grades it. Optional `grammar` (string): the grammar point the item drills (today's or an
+  earlier lesson's), shown as a label. Optional `why` (Vietnamese) explains a `cloze` / `wordform` answer after a miss.
+- Auto-checked items are graded on the first check; a miss shows the answer and the learner retypes it.
 - `id` unique within the lesson (practice `v1…`, review `rv1…`). `hint` optional (Vietnamese meaning).
 - Practice `term` must be one of the section's `vocab` terms. Review `term` must be in `data/vocab.js`
   (`add-lesson.js` refuses otherwise).
@@ -110,15 +156,24 @@ exception is `writing.visual`.
   "submittedAt": "2026-12-09T01:20:00.000Z",
   "timeSpentSec": 2700,
   "vocab": [{ "id": "v1", "kind": "practice", "term": "mitigate", "type": "cloze", "prompt": "…", "given": "mitigate",
-              "correct": true, "expected": "mitigate" }],   // or null; kind practice|review; correct/expected null for "sentence"
+              "correct": true, "expected": "mitigate" }],   // or null; kind use|practice|review|recap
+     // given = first attempt; revised = what was typed after seeing the answer (only if different);
+     // correct null for sentence/respond/paraphrase/translate; expected = answer, the model, or null for sentence;
+     // use = sentences typed under a new word (type sentence, id ws-<term>, one per line; only if written)
+     // recap = end-of-lesson recall the page builds from each word's pattern (ids rc-<term>)
   "sections": [{
     "skill": "writing",
     "objective": { "correct": 9, "total": 13, "band": 6.5, "items": [{ "id", "given", "correct", "expected" }] } ,  // or null
     "selfReported": { "correct": 7, "total": 10 },                                          // or null
     "writing": { "task": "task2", "text": "…", "wordCount": 268 },                         // or null
     "speaking": [{ "id": "p1q1", "part": 1, "prompt": "…", "transcript": "…", "durationSec": 31,
-                   "audio": ["recordings/2026-12-10-speaking/p1q1-1.webm"] }]  // or null; audio paths are local only
-  }]
+                   "audio": ["recordings/2026-12-10-speaking/p1q1-1.webm"] }],  // or null; audio paths are local only
+    "gist": "The passage argues that…"                                                      // or null
+  }],
+  "fluency": {                                                                              // or null
+    "thinkAloud": { "id": "ta", "prompt": "…", "transcript": "…", "durationSec": 88, "audio": ["recordings/…/ta-1.webm"], "wpm": 96 },
+    "freeWrite": { "prompt": "…", "text": "…", "wordCount": 74, "secondsUsed": 300, "wpm": 15 }
+  }
 }
 ```
 
@@ -164,7 +219,7 @@ The agent writes the JSON and runs `node scripts/add-feedback.js <file.json>`.
   "lessonId": "2026-12-09-writing",
   "gradedAt": "2026-12-10T22:05:00.000Z",
   "answersSubmittedAt": "2026-12-09T01:20:00.000Z",   // copied from the answers file
-  "overall": { "summaryVi": "…", "nextFocus": "…" },
+  "overall": { "summaryVi": "…", "summaryEn": "…", "nextFocus": "…" },   // at least one summary; see language stage in AGENT.md
   "sections": [{
     "skill": "writing",
     "band": 6.5,
@@ -176,17 +231,23 @@ The agent writes the JSON and runs `node scripts/add-feedback.js <file.json>`.
     "rewrite": "…"                                                // or null
   }],
   "vocab": [{ "term": "mitigate", "kind": "practice", "ok": true,      // optional; one entry per word attempted
-              "comment": "Vietnamese: what was right/wrong", "better": "a corrected or more natural sentence" }]
+              "comment": "what was right/wrong", "better": "a corrected or more natural sentence" }],
+  "fluency": {                                                     // optional; for lessons with fluency answers
+    "thinkAloud": { "wpm": 96, "comment": "…" },                   // wpm: number or null
+    "freeWrite": { "wpm": 15, "wordCount": 74, "comment": "…", "errors": [{ "wrong": "must to go", "right": "must go", "why": "…" }] }
+  }
 }
 ```
 
 `add-feedback.js` puts every word of a graded (non-assessment) lesson into `data/vocab.js`, and applies
-`kind: "review"` results to the spaced-repetition schedule (`ok: false` → back to tomorrow).
+`kind: "review"` results to the spaced-repetition schedule (`ok: false` → back to tomorrow). It also
+appends `{ lessonId, date, speakWpm, writeWpm, writeWords, englishShare }` to `progress.fluency`
+(`englishShare` = share of the lesson's practice + review items whose prompt has no Vietnamese).
 
 ## LESSONS manifest — `data/lessons.js` (`window.LESSONS`)
 
 `[{ "id", "date", "type", "skill", "part", "title", "band", "minutes", "summary", "file", "gradedAt" }]`,
-sorted by date. For assessments, `skill` is `"assessment"`. `file` is `lessons/<id>.html`.
+sorted by date. For assessments, `skill` is `"assessment"`; for the weekly review, `"review"`. `file` is `lessons/<id>.html`.
 `summary` comes from `focus`.
 
 ## VOCAB deck — `data/vocab.js` (`window.VOCAB`, written only by `add-feedback.js`)

@@ -48,3 +48,13 @@ test('skips answers already transcribed for the same submission; redoes after a 
   fs.writeFileSync(out, JSON.stringify({ answersSubmittedAt: '2026-12-05T10:00:00.000Z' }));
   assert.equal(planJobs(r).length, 1);
 });
+
+test('also transcribes the daily think-aloud recording (part 0)', () => {
+  const r = root();
+  fs.writeFileSync(path.join(r, 'recordings', 'L1', 'ta-1.webm'), 'x');
+  const p = path.join(r, 'answers', 'L2.json');
+  fs.writeFileSync(p, JSON.stringify({ lessonId: 'L2', submittedAt: 'x', sections: [{ skill: 'reading' }],
+    fluency: { thinkAloud: { id: 'ta', audio: ['recordings/L1/ta-1.webm'] } } }));
+  const job = planJobs(r).find((j) => j.id === 'L2');
+  assert.deepEqual(job.items.map((i) => [i.id, i.part]), [['ta', 0]]);
+});

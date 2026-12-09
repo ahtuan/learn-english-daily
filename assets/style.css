@@ -13,6 +13,7 @@
 [data-skill="writing"] { --ink: var(--ink-writing); --tx: var(--text-writing); --on: var(--on-writing); }
 [data-skill="speaking"] { --ink: var(--ink-speaking); --tx: var(--text-speaking); --on: var(--on-speaking); }
 [data-skill="assessment"] { --ink: var(--ink-assessment); --tx: var(--text-assessment); --on: var(--on-assessment); }
+[data-skill="review"] { --ink: var(--ink-review); --tx: var(--text-review); --on: var(--on-review); }
 
 /* ---------- base ---------- */
 * { box-sizing: border-box; }
@@ -164,7 +165,7 @@ main { max-width: 1120px; margin: 0 auto; padding: var(--space-lg) var(--space-m
 
 /* ---------- week: a timetable, columns split by rules ---------- */
 .week {
-  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(0, 0.6fr);
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)) minmax(0, 0.45fr);
   border-top: var(--rule-thick) solid var(--color-ink);
 }
 .day:not([data-skill]) { --ink: var(--color-rule); --on: var(--color-ink-2); }
@@ -183,6 +184,7 @@ main { max-width: 1120px; margin: 0 auto; padding: var(--space-lg) var(--space-m
   font: 800 var(--text-lg)/1.1 var(--font-display); letter-spacing: -0.02em;
 }
 .day .title { flex: 1; font-size: var(--text-sm); line-height: 1.45; color: var(--color-ink-2); }
+.day .skillname { white-space: nowrap; }
 .day.planned .skillname {
   background-color: var(--color-paper); color: var(--color-ink); box-shadow: inset 0 0 0 var(--rule-thin) var(--ink);
   /* clean paper under the word, halftone only fading in on the right */
@@ -278,7 +280,13 @@ a.item:hover { text-decoration: underline; }
 .word-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-3xs) var(--space-xs); }
 .word-term { font: 800 var(--text-xl)/1.1 var(--font-display); letter-spacing: -0.02em; text-shadow: 2px 2px 0 color-mix(in oklch, var(--ink) 45%, transparent); }
 .word .ipa, .word .pos { color: var(--color-ink-3); font-size: var(--text-sm); }
-.word-head .vi { flex-basis: 100%; color: var(--color-ink-2); font-weight: 600; }
+.word-head .word-def { flex-basis: 100%; font: 600 var(--text-md)/1.45 var(--font-read); }
+.word-head .vi { flex-basis: 100%; font-weight: 600; }
+/* Vietnamese glosses: faint, after the English; hidden when the learner turns them off */
+.vn { color: var(--color-ink-3); }
+@media screen { .vocab[data-vi="off"] .vn { display: none; } }
+.vocab > h3 { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
+.vocab > h3 .vi-toggle { margin-left: auto; font-size: var(--text-sm); }
 .word-ex { list-style: none; margin: var(--space-xs) 0 0; padding: 0; }
 .ex { font: 400 var(--text-md)/1.55 var(--font-read); }
 .word-ex .ex { margin: var(--space-3xs) 0; }
@@ -305,6 +313,26 @@ a.item:hover { text-decoration: underline; }
 .vsentence:focus { outline: none; border-color: var(--color-ink); box-shadow: 3px 3px 0 var(--ink); }
 .vtip { margin: var(--space-3xs) 0 0 2.25rem; }
 .review .qlist { margin-top: var(--space-xs); }
+.recap .qlist { margin-top: var(--space-xs); }
+
+/* pattern: the chunk a word is learned in, set above the loose examples */
+.pattern { margin-top: var(--space-xs); padding: var(--space-xs) var(--space-sm); border-left: var(--rule-thick) solid var(--ink); background: color-mix(in oklch, var(--ink) 7%, var(--color-paper)); }
+.pattern p { margin: 0; }
+.pattern-form { font: 700 var(--text-md)/1.4 var(--font-read); }
+.pattern .word-ex { margin-top: var(--space-3xs); }
+
+.ex-vi { display: block; margin-left: 2rem; font: 400 var(--text-sm)/1.45 var(--font-ui); }
+.gist { margin-top: var(--space-lg); }
+.gist .vsentence { width: 100%; margin-left: 0; }
+.fluency .speak-list { margin-top: var(--space-xs); }
+.free-write[readonly] { background: var(--color-paper-2); }
+.wf-list .ex .ex-vi { margin-left: 0; }
+.word-use { margin-top: var(--space-sm); }
+.word-use .wf-label { margin: 0 0 var(--space-3xs); }
+.word-use .vsentence { width: 100%; margin-left: 0; }
+.word-use .vtip { margin-left: 0; }
+.vgrammar { margin-left: var(--space-3xs); background: color-mix(in oklch, var(--ink) 12%, var(--color-paper)); color: var(--tx); }
+.vitem .result .ex { display: block; margin: var(--space-3xs) 0; }
 .fb-vocab { list-style: none; padding: 0; margin: 0; }
 .fb-vocab li { margin-bottom: var(--space-2xs); }
 .fb-vocab li[data-ok="true"] strong { color: var(--color-ok); }
@@ -565,6 +593,12 @@ h2.sec { margin: var(--space-xl) 0 var(--space-sm); padding-top: var(--space-sm)
   .print-options { margin-bottom: 8pt; padding: 6pt 8pt; border: var(--rule-thin) solid var(--color-ink); break-inside: avoid; }
   .print-options ul { margin: 0; padding-left: 14pt; }
   .print-options li { margin: 1pt 0; }
+  /* both sittings on paper, whichever tab is open on screen */
+  [data-session][hidden]:not(.submit):not(.session-end) { display: block !important; }
+  .session-title.print-only { display: block !important; margin: 0 0 var(--space-sm); padding-bottom: var(--space-3xs);
+    border-bottom: var(--rule-thick) solid var(--color-ink); font: 800 var(--text-2xl)/1.1 var(--font-display); }
+  .session-title[data-session="evening"] { break-before: page; }
+  .sessions, .session-end { display: none !important; }
   .site-header, .studybar, .submit, .say, .checkrow .btn, .vrow .btn, .btn-quiet, #folder-slot, .folder, .clips, .rec, .cue-timers .btn, .timer .btn { display: none !important; }
   main, .page-lesson main { max-width: none; padding: 0; }
   .lesson-head { padding-top: 0; }
@@ -602,3 +636,18 @@ h2.sec { margin: var(--space-xl) 0 var(--space-sm); padding-top: var(--space-sm)
 .theme-toggle:active { transform: translateY(1px); }
 .theme-icon { font-size: var(--text-md); line-height: 1; }
 .site-header nav + .theme-toggle { margin-left: auto; }
+
+/* ---------- morning / evening sittings ---------- */
+.sessions { margin: var(--space-md) 0 0; }
+.session-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: var(--rule-thick) solid var(--color-ink); border-radius: var(--radius-sm); overflow: hidden; }
+.session-tabs button {
+  min-height: 48px; padding: var(--space-xs) var(--space-sm); border: 0; background: var(--color-surface); color: var(--color-ink);
+  font: 600 var(--text-md)/1.2 var(--font-ui); text-align: left; cursor: pointer; white-space: nowrap;
+}
+.session-tabs button + button { border-left: var(--rule-thick) solid var(--color-ink); }
+.session-tabs button:hover { background: var(--color-paper-2); }
+.session-tabs button:focus-visible { outline: 3px solid var(--color-focus); outline-offset: -3px; }
+.session-tabs button[aria-selected="true"] { background: var(--color-ink); color: var(--color-paper); }
+.session-tabs button[aria-selected="true"] .muted { color: inherit; opacity: 0.8; }
+.sessions > p { margin: var(--space-2xs) 0 0; }
+.session-end .btn { margin-top: var(--space-xs); }

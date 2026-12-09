@@ -49,13 +49,26 @@ if (isAssessment) {
     if (next !== progress.levels[s.skill]) { progress.levels[s.skill] = next; progress.levelsSetAt[s.skill] = date; }
   }
 }
+// ---------- thinking in English: speed of unprepared speaking / writing, English-only practice ----------
+const lesson = readLesson(args.root, id);
+if (fb.fluency || (lesson && lesson.type !== 'assessment')) {
+  const fl = fb.fluency || {};
+  const items = lesson ? [...(lesson.review || []), ...lesson.sections.flatMap((s) => s.practice || [])] : [];
+  const share = Core.englishShare(items);
+  progress.fluency = (progress.fluency || []).filter((x) => x.lessonId !== id);
+  progress.fluency.push({ lessonId: id, date,
+    speakWpm: fl.thinkAloud && fl.thinkAloud.wpm != null ? fl.thinkAloud.wpm : null,
+    writeWpm: fl.freeWrite && fl.freeWrite.wpm != null ? fl.freeWrite.wpm : null,
+    writeWords: fl.freeWrite && fl.freeWrite.wordCount != null ? fl.freeWrite.wordCount : null,
+    englishShare: share == null ? null : Math.round(share * 100) / 100 });
+  progress.fluency.sort((a, b) => a.date.localeCompare(b.date));
+}
 writeData(P.progress, 'PROGRESS', progress);
 console.log(`graded ${id}`);
 
 // ---------- vocabulary deck ----------
 // Every word taught in a graded (non-assessment) lesson joins the deck, due the next day.
 // Review results move older words through the spaced-repetition schedule.
-const lesson = readLesson(args.root, id);
 const deck = readDeck(args.root);
 const key = (t) => t.trim().toLowerCase();
 const byTerm = new Map(deck.cards.map((c) => [key(c.term), c]));

@@ -34,7 +34,7 @@ manifest.push({
   id: lesson.id,
   date: lesson.date,
   type: lesson.type,
-  skill: lesson.type === 'assessment' ? 'assessment' : lesson.sections[0].skill,
+  skill: lesson.type === 'assessment' ? 'assessment' : lesson.type === 'review' ? 'review' : lesson.sections[0].skill,
   part: lesson.part || null,
   title: lesson.title,
   band: lesson.band,

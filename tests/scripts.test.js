@@ -277,3 +277,151 @@ test('add-lesson refuses review words that are not in the deck', () => {
   assert.notEqual(r.status, 0);
   assert.match(r.stderr, /curb/);
 });
+
+test('validateLesson accepts word patterns and recall / translate items', () => {
+  const l = richLesson();
+  l.sections[0].vocab[0].pattern = { form: 'mitigate the impact of + N', vi: 'giảm nhẹ tác động của…', examples: ['Trees mitigate the impact of heat.'] };
+  l.sections[0].practice.push(
+    { id: 'v7', term: 'mitigate', type: 'recall', prompt: 'giảm nhẹ — ____ the impact of + N', answer: 'mitigate' },
+    { id: 'v8', term: 'mitigate', type: 'translate', prompt: 'Cây xanh giúp giảm nhẹ tác động của nắng nóng.', model: ['Trees help (to) mitigate the impact of heat.'] });
+  assert.deepEqual(validateLesson(l), []);
+  l.sections[0].vocab[0].pattern = { vi: 'no form' };
+  l.sections[0].practice.push({ id: 'v9', term: 'mitigate', type: 'translate', prompt: 'x' }, { id: 'v10', term: 'mitigate', type: 'recall', prompt: 'x' });
+  const errs = validateLesson(l).join('\n');
+  assert.match(errs, /vocab\[0\]\.pattern\.form/);
+  assert.match(errs, /practice\[5\]\.model/);
+  assert.match(errs, /practice\[6\]\.answer/);
+});
+
+test('validateLesson accepts Vietnamese glosses on examples and collocations, and grammar tags on items', () => {
+  const l = richLesson();
+  const w = l.sections[0].vocab[0];
+  w.exampleVi = 'Cây xanh làm giảm nhiệt.';
+  w.examples = [{ en: 'Cities can mitigate flooding.', vi: 'Thành phố có thể giảm lũ.' }, 'In my view, remote work helps mitigate traffic.'];
+  w.collocations = [{ en: 'mitigate the impact of', vi: 'giảm nhẹ tác động của' }, 'mitigate risks'];
+  w.pattern = { form: 'mitigate the impact of + N', vi: 'giảm tác động của…', examples: [{ en: 'Trees mitigate the impact of heat.', vi: 'Cây giảm tác động của nắng nóng.' }] };
+  l.sections[0].practice.push({ id: 'v4', term: 'mitigate', type: 'translate', prompt: 'Mặc dù tốn kém, cây xanh giúp giảm tác động của nắng nóng.',
+    model: 'Although it is costly, trees help mitigate the impact of heat.', grammar: 'Although + clause' });
+  assert.deepEqual(validateLesson(l), []);
+  w.examples = [{ vi: 'no english' }];
+  l.sections[0].practice[3].grammar = 5;
+  const errs = validateLesson(l).join('\n');
+  assert.match(errs, /examples/);
+  assert.match(errs, /practice\[3\]\.grammar/);
+});
+
+test('validateAnswers-style vocab kinds include the per-word "use" sentences', () => {
+  const { VKINDS } = require('../scripts/validate.js');
+  assert.ok(VKINDS.includes('use'));
+});
+
+test('today lists recent grammar points to recycle, newest first', () => {
+  const root = makeRoot();
+  const l = richLesson();
+  l.sections[0].grammar = { title: 'Passive voice in reports', explanationVi: 'x', examples: ['It is said that…'] };
+  assert.equal(run('add-lesson.js', [tmpJson(root, 'l.json', l)], root).status, 0);
+  assert.deepEqual(today(root, '2026-12-11').grammarHistory, [{ lessonId: '2026-12-10-reading', title: 'Passive voice in reports' }]);
+});
+
+test('validateLesson accepts English definitions, English-only items, fluency blocks and gist', () => {
+  const l = richLesson();
+  l.sections[0].vocab[0].def = 'to make something bad less harmful or serious';
+  l.sections[0].practice.push(
+    { id: 'v4', term: 'mitigate', type: 'define', prompt: 'to make something bad less serious → ?', answer: 'mitigate' },
+    { id: 'v5', term: 'mitigate', type: 'respond', prompt: 'A friend says nothing can be done about floods. Reply in one sentence with "mitigate".', model: 'We can mitigate floods by restoring wetlands.' },
+    { id: 'v6', term: 'mitigate', type: 'paraphrase', prompt: 'Say it another way with "mitigate": Trees make the heat less serious.', model: 'Trees mitigate the heat.' });
+  l.fluency = { thinkAloud: { prompt: 'How do you get to work? Talk for 90 seconds.', seconds: 90 }, freeWrite: { prompt: 'Should cities ban cars?', minutes: 5 } };
+  l.sections[0].gist = { prompt: 'In one English sentence: what is the passage mainly about?' };
+  assert.deepEqual(validateLesson(l), []);
+  l.sections[0].practice.push({ id: 'v7', term: 'mitigate', type: 'paraphrase', prompt: 'x' }, { id: 'v8', term: 'mitigate', type: 'define', prompt: 'x' });
+  l.fluency = { thinkAloud: { seconds: 90 }, freeWrite: { prompt: 'x', minutes: 'five' } };
+  l.sections[0].gist = { prompt: 3 };
+  const errs = validateLesson(l).join('\n');
+  assert.match(errs, /practice\[6\]\.model/);
+  assert.match(errs, /practice\[7\]\.answer/);
+  assert.match(errs, /fluency\.thinkAloud\.prompt/);
+  assert.match(errs, /fluency\.freeWrite\.minutes/);
+  assert.match(errs, /gist\.prompt/);
+});
+
+test('validateFeedback accepts an English summary and fluency results', () => {
+  const fb = fixture('feedback-writing.json');
+  delete fb.overall.summaryVi;
+  fb.overall.summaryEn = 'Clear position; work on articles.';
+  fb.fluency = { thinkAloud: { wpm: 92, comment: 'Steady, few long pauses.' }, freeWrite: { wpm: 14, wordCount: 70, comment: 'Kept going.', errors: [{ wrong: 'must to', right: 'must', why: 'modal + bare verb' }] } };
+  assert.deepEqual(validateFeedback(fb), []);
+  fb.fluency.freeWrite.wpm = 'fast';
+  delete fb.overall.summaryEn;
+  const errs = validateFeedback(fb).join('\n');
+  assert.match(errs, /fluency\.freeWrite\.wpm/);
+  assert.match(errs, /summary/);
+});
+
+test('grading records fluency and English-only share in progress', () => {
+  const root = makeRoot();
+  const l = richLesson();
+  l.sections[0].practice.push({ id: 'v4', term: 'mitigate', type: 'define', prompt: 'to make something less serious → ?', answer: 'mitigate' });
+  assert.equal(run('add-lesson.js', [tmpJson(root, 'l.json', l)], root).status, 0);
+  const fb = fixture('feedback-writing.json');
+  fb.lessonId = '2026-12-10-reading';
+  fb.sections = [{ skill: 'reading', band: 6.5, criteria: null, pct: 0.7, summary: 's', corrections: [], vocabUpgrades: [], rewrite: null }];
+  fb.fluency = { thinkAloud: { wpm: 88, comment: 'ok' }, freeWrite: { wpm: 12, wordCount: 60, comment: 'ok', errors: [] } };
+  assert.equal(run('add-feedback.js', [tmpJson(root, 'f.json', fb)], root).status, 0);
+  const prog = readData(path.join(root, 'data/progress.js'), 'PROGRESS');
+  // practice prompts: v1 v2 v4 are English, v3 is Vietnamese
+  assert.deepEqual(prog.fluency, [{ lessonId: '2026-12-10-reading', date: '2026-12-10', speakWpm: 88, writeWpm: 12, writeWords: 60, englishShare: 0.75 }]);
+});
+
+test('today reports the language stage from the levels', () => {
+  const root = makeRoot();
+  assert.ok([1, 2, 3].includes(today(root, '2026-12-09').languageStage));
+});
+
+test('validateLesson accepts morning / evening sessions that add up to minutes', () => {
+  const l = richLesson();
+  l.minutes = 85; l.sessions = { morning: 40, evening: 45 };
+  assert.deepEqual(validateLesson(l), []);
+  l.sessions.evening = 30;
+  assert.match(validateLesson(l).join('\n'), /sessions/);
+});
+
+function weeklyReview() {
+  return {
+    schemaVersion: 1, id: '2026-12-12-review', date: '2026-12-12', type: 'review', title: 'Week 1 review', band: 6, cefr: 'B2',
+    minutes: 50, focus: 'Words and grammar of the week', sections: [],
+    weekly: {
+      lessons: ['2026-12-10-reading'],
+      grammar: [{ title: 'Although + clause', explanationVi: 'x', examples: ['Although it rained, we went.'] }],
+      mistakes: [{ original: 'must to go', better: 'must go', why: 'modal + bare verb' }],
+    },
+    review: [{ id: 'r1', term: 'mitigate', type: 'define', prompt: 'make less serious → ?', answer: 'mitigate' }],
+    fluency: { thinkAloud: { prompt: 'What did you learn this week?', seconds: 90 }, freeWrite: { prompt: 'x', minutes: 5 } },
+  };
+}
+
+test('a weekly review lesson needs no skill section but needs review items', () => {
+  const l = weeklyReview();
+  assert.deepEqual(validateLesson(l), []);
+  l.review = [];
+  l.weekly.mistakes = [{ original: 'x' }];
+  const errs = validateLesson(l).join('\n');
+  assert.match(errs, /review/);
+  assert.match(errs, /mistakes\[0\]/);
+});
+
+test('weekly review: add-lesson lists it as skill review; grading with no sections updates the deck', () => {
+  const root = makeRoot();
+  assert.equal(run('add-lesson.js', [tmpJson(root, 'l.json', richLesson())], root).status, 0);
+  gradeReading(root, '2026-12-10-reading', [{ term: 'mitigate', kind: 'practice', ok: true }]);
+  const t = today(root, '2026-12-12');
+  assert.deepEqual(t.week, { from: '2026-12-07', lessons: ['2026-12-10-reading'], words: ['mitigate'] });
+  const r = run('add-lesson.js', [tmpJson(root, 'r.json', weeklyReview())], root);
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(readData(path.join(root, 'data/lessons.js'), 'LESSONS').find((e) => e.id === '2026-12-12-review').skill, 'review');
+  const fb = fixture('feedback-writing.json');
+  fb.lessonId = '2026-12-12-review'; fb.sections = [];
+  fb.vocab = [{ term: 'mitigate', kind: 'review', ok: true }];
+  const g = run('add-feedback.js', [tmpJson(root, 'f.json', fb)], root);
+  assert.equal(g.status, 0, g.stderr);
+  assert.equal(deck(root)[0].reviews.length, 1);
+});

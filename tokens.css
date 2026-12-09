@@ -18,18 +18,21 @@
   --ink-writing:    oklch(68% 0.24 352);
   --ink-speaking:   oklch(71% 0.18 48);
   --ink-assessment: oklch(91% 0.18 102);
+  --ink-review:     oklch(74% 0.12 305);   /* weekly review: violet, the sixth ink */
   /* the same inks dark enough for text on paper (≥ 4.5:1) */
   --text-listening:  oklch(45% 0.2 262);
   --text-reading:    oklch(46% 0.11 160);
   --text-writing:    oklch(50% 0.21 355);
   --text-speaking:   oklch(51% 0.15 45);
   --text-assessment: var(--color-ink);
+  --text-review:     oklch(47% 0.16 305);
   /* text placed on top of each ink */
   --on-listening:  var(--color-surface);
   --on-reading:    var(--color-ink);
   --on-writing:    var(--color-ink);
   --on-speaking:   var(--color-ink);
   --on-assessment: var(--color-ink);
+  --on-review:     var(--color-ink);
 
   --color-ok:     var(--text-reading);
   --color-ok-bg:  oklch(94% 0.05 160);
@@ -81,6 +84,8 @@
     --ink-writing:    oklch(75% 0.19 352);
     --ink-speaking:   oklch(78% 0.15 52);
     --ink-assessment: oklch(90% 0.17 102);
+    --ink-review:     oklch(76% 0.12 305);
+    --text-review:    var(--ink-review);
     --text-listening:  var(--ink-listening);
     --text-reading:    var(--ink-reading);
     --text-writing:    var(--ink-writing);
@@ -90,6 +95,7 @@
     --on-writing:    var(--color-paper);
     --on-speaking:   var(--color-paper);
     --on-assessment: var(--color-paper);
+    --on-review:     var(--color-paper);
 
     --color-ok-bg:  oklch(30% 0.06 160);
     --color-bad:    oklch(72% 0.16 25);

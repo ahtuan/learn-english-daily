@@ -28,8 +28,11 @@ function planJobs(root, opts) {
     try { ans = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); } catch (_) { continue; }
     const items = [];
     const missing = [];
-    for (const sec of ans.sections || []) {
-      for (const it of sec.speaking || []) {
+    // speaking answers, plus the think-aloud that opens every lesson (part 0)
+    const ta = ans.fluency && ans.fluency.thinkAloud;
+    const speaking = [...(ans.sections || []).flatMap((sec) => sec.speaking || []), ...(ta ? [Object.assign({ part: 0 }, ta)] : [])];
+    {
+      for (const it of speaking) {
         const clips = [];
         for (const rel of it.audio || []) {
           const abs = path.join(root, rel);

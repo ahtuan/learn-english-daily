@@ -4,13 +4,19 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const LEVELS = ['easy', 'medium', 'hard'];
 const QTYPES = ['tfng', 'mcq', 'completion', 'matching'];
 const TFNG = ['true', 'false', 'not given'];
-const VTYPES = ['cloze', 'wordform', 'sentence'];   // cloze/wordform are auto-checked; sentence is graded by the agent
-const VKINDS = ['practice', 'review'];
+// recall/define/cloze/wordform are auto-checked; translate/respond/paraphrase show a model answer
+// after the attempt; sentence has none. The agent grades everything that is not auto-checked.
+const VTYPES = ['recall', 'define', 'cloze', 'wordform', 'respond', 'paraphrase', 'translate', 'sentence'];
+const CHECKED = ['recall', 'define', 'cloze', 'wordform'];
+const MODELLED = ['respond', 'paraphrase', 'translate'];
+// use = the sentences written under each new word, straight after studying it
+const VKINDS = ['use', 'practice', 'review', 'recap'];
 
 const isStr = (v) => typeof v === 'string' && v.trim() !== '';
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 
 function expectedId(l) {
+  if (l.type === 'review') return `${l.date}-review`;
   return l.type === 'assessment' ? `${l.date}-assessment-${l.part}` : `${l.date}-${l.sections && l.sections[0] && l.sections[0].skill}`;
 }
 
@@ -47,16 +53,47 @@ function validateVocabItems(items, where, errs, ids, terms) {
     else if (terms && !terms.has(v.term.toLowerCase())) errs.push(`${w}.term "${v.term}" is not in this section's vocab`);
     if (!VTYPES.includes(v.type)) errs.push(`${w}.type must be ${VTYPES.join('|')}`);
     if (!isStr(v.prompt)) errs.push(`${w}.prompt missing`);
-    if (v.type === 'cloze' || v.type === 'wordform') {
-      const a = Array.isArray(v.answer) ? v.answer : [v.answer];
-      if (v.answer == null || a.length === 0 || !a.every(isStr)) errs.push(`${w}.answer missing`);
-    }
+    const list = (x) => (Array.isArray(x) ? x : [x]);
+    if (CHECKED.includes(v.type) && (v.answer == null || !list(v.answer).length || !list(v.answer).every(isStr))) errs.push(`${w}.answer missing`);
+    if (v.grammar != null && !isStr(v.grammar)) errs.push(`${w}.grammar must be a string (the grammar point drilled)`);
+    if (MODELLED.includes(v.type) && (v.model == null || !list(v.model).length || !list(v.model).every(isStr))) errs.push(`${w}.model missing (model English sentence)`);
   });
+}
+
+function validateWeekly(w, errs) {
+  if (!w || typeof w !== 'object') return errs.push('weekly missing ({ lessons, grammar, mistakes })');
+  if (w.lessons != null && !(Array.isArray(w.lessons) && w.lessons.every(isStr))) errs.push('weekly.lessons must be lesson ids');
+  if (!Array.isArray(w.grammar)) errs.push('weekly.grammar must be an array');
+  else w.grammar.forEach((g, i) => { if (!g || !isStr(g.title)) errs.push(`weekly.grammar[${i}].title missing`); });
+  if (!Array.isArray(w.mistakes)) errs.push('weekly.mistakes must be an array');
+  else w.mistakes.forEach((m, i) => { if (!m || !isStr(m.original) || !isStr(m.better)) errs.push(`weekly.mistakes[${i}] needs original and better`); });
+}
+
+// Daily thinking-in-English blocks: unprepared speaking, then timed free writing.
+function validateFluency(f, errs) {
+  if (f == null) return;
+  if (typeof f !== 'object') return errs.push('fluency must be an object');
+  if (f.thinkAloud != null) {
+    if (!isStr(f.thinkAloud.prompt)) errs.push('fluency.thinkAloud.prompt missing');
+    if (f.thinkAloud.seconds != null && !isNum(f.thinkAloud.seconds)) errs.push('fluency.thinkAloud.seconds must be a number');
+  }
+  if (f.freeWrite != null) {
+    if (!isStr(f.freeWrite.prompt)) errs.push('fluency.freeWrite.prompt missing');
+    if (f.freeWrite.minutes != null && !isNum(f.freeWrite.minutes)) errs.push('fluency.freeWrite.minutes must be a number');
+  }
 }
 
 function validateWord(v, w, errs) {
   ['term', 'vi', 'example'].forEach((k) => { if (!isStr(v[k])) errs.push(`${w}.${k} missing`); });
-  for (const k of ['examples', 'collocations']) if (v[k] != null && !(Array.isArray(v[k]) && v[k].every(isStr))) errs.push(`${w}.${k} must be an array of strings`);
+  if (v.def != null && !isStr(v.def)) errs.push(`${w}.def must be a string (English definition)`);
+  // examples, collocations and pattern examples: "English" or { en, vi } (vi = Vietnamese gloss)
+  const glossed = (x) => isStr(x) || (x && isStr(x.en) && (x.vi == null || isStr(x.vi)));
+  const glossList = (a) => Array.isArray(a) && a.every(glossed);
+  if (v.exampleVi != null && !isStr(v.exampleVi)) errs.push(`${w}.exampleVi must be a string`);
+  if (v.pattern != null && !(v.pattern && isStr(v.pattern.form) && (v.pattern.examples == null || glossList(v.pattern.examples)))) {
+    errs.push(`${w}.pattern.form missing (pattern = { form, vi, examples })`);
+  }
+  for (const k of ['examples', 'collocations']) if (v[k] != null && !glossList(v[k])) errs.push(`${w}.${k} must be an array of strings or { en, vi }`);
   if (v.family != null && !(Array.isArray(v.family) && v.family.every((f) => f && isStr(f.term)))) errs.push(`${w}.family items need term`);
   for (const k of ['phrasal', 'idioms']) {
     if (v[k] != null && !(Array.isArray(v[k]) && v[k].every((x) => x && isStr(x.term) && isStr(x.vi)))) errs.push(`${w}.${k} items need term and vi`);
@@ -105,17 +142,29 @@ function validateLesson(l) {
   if (!l || typeof l !== 'object') return ['lesson must be an object'];
   if (l.schemaVersion !== 1) errs.push('schemaVersion must be 1');
   if (!DATE.test(l.date || '')) errs.push('date must be YYYY-MM-DD');
-  if (!['lesson', 'assessment'].includes(l.type)) errs.push('type must be lesson|assessment');
+  if (!['lesson', 'assessment', 'review'].includes(l.type)) errs.push('type must be lesson|assessment|review');
   if (l.type === 'assessment' && ![1, 2].includes(l.part)) errs.push('assessment needs part 1|2');
   ['title', 'cefr', 'focus'].forEach((k) => { if (!isStr(l[k])) errs.push(`${k} missing`); });
   if (!isNum(l.band) || !isNum(l.minutes)) errs.push('band and minutes must be numbers');
-  if (!Array.isArray(l.sections) || l.sections.length === 0) errs.push('sections must be non-empty');
+  if (l.sessions != null && !(l.sessions && isNum(l.sessions.morning) && isNum(l.sessions.evening) && l.sessions.morning + l.sessions.evening === l.minutes)) {
+    errs.push('sessions must be { morning, evening } minutes adding up to minutes');
+  }
+  if (l.type === 'review') {
+    // Weekly review: no skill section, the week's words and grammar instead.
+    if (!Array.isArray(l.sections) || l.sections.length) errs.push('a review has sections: []');
+    if (!Array.isArray(l.review) || !l.review.length) errs.push('a review needs review items');
+    validateVocabItems(l.review, 'review', errs, new Set(), null);
+    validateWeekly(l.weekly, errs);
+    validateFluency(l.fluency, errs);
+  } else if (!Array.isArray(l.sections) || l.sections.length === 0) errs.push('sections must be non-empty');
   else {
     if (l.type === 'lesson' && l.sections.length !== 1) errs.push('a lesson has exactly 1 section');
     const ids = new Set();
     l.sections.forEach((s, i) => validateSection(s, i, errs, ids));
     l.sections.forEach((s, i) => validatePractice(s, i, errs, ids));
     validateVocabItems(l.review, 'review', errs, ids, null);
+    l.sections.forEach((s, i) => { if (s.gist != null && !(s.gist && isStr(s.gist.prompt))) errs.push(`sections[${i}].gist.prompt missing`); });
+    validateFluency(l.fluency, errs);
   }
   if (l.id !== expectedId(l)) errs.push(`id must be ${expectedId(l)}`);
   return errs;
@@ -127,8 +176,20 @@ function validateFeedback(f) {
   if (f.schemaVersion !== 1) errs.push('schemaVersion must be 1');
   if (!/^\d{4}-\d{2}-\d{2}-/.test(f.lessonId || '')) errs.push('lessonId invalid');
   if (!isStr(f.gradedAt)) errs.push('gradedAt missing');
-  if (!f.overall || !isStr(f.overall.summaryVi)) errs.push('overall.summaryVi missing');
-  if (!Array.isArray(f.sections) || f.sections.length === 0) errs.push('sections must be non-empty');
+  if (!f.overall || !(isStr(f.overall.summaryVi) || isStr(f.overall.summaryEn))) errs.push('overall.summaryVi or overall.summaryEn missing');
+  if (f.fluency != null) {
+    const fl = f.fluency;
+    const num = (x) => x == null || isNum(x);
+    if (fl.thinkAloud != null && !(num(fl.thinkAloud.wpm) && isStr(fl.thinkAloud.comment))) errs.push('fluency.thinkAloud needs wpm (number or null) and comment');
+    if (fl.freeWrite != null) {
+      if (!num(fl.freeWrite.wpm)) errs.push('fluency.freeWrite.wpm must be a number or null');
+      if (!num(fl.freeWrite.wordCount)) errs.push('fluency.freeWrite.wordCount must be a number or null');
+      if (!isStr(fl.freeWrite.comment)) errs.push('fluency.freeWrite.comment missing');
+      if (fl.freeWrite.errors != null && !(Array.isArray(fl.freeWrite.errors) && fl.freeWrite.errors.every((e) => e && isStr(e.wrong) && isStr(e.right)))) errs.push('fluency.freeWrite.errors items need wrong and right');
+    }
+  }
+  const isReview = /-review$/.test(f.lessonId || '');
+  if (!Array.isArray(f.sections) || (f.sections.length === 0 && !isReview)) errs.push('sections must be non-empty');
   else f.sections.forEach((s, i) => {
     if (!SKILLS.includes(s.skill)) errs.push(`sections[${i}].skill invalid`);
     if (s.band != null && !isNum(s.band)) errs.push(`sections[${i}].band must be a number`);
@@ -140,11 +201,11 @@ function validateFeedback(f) {
     if (!Array.isArray(f.vocab)) errs.push('vocab must be an array');
     else f.vocab.forEach((v, i) => {
       if (!v || !isStr(v.term)) errs.push(`vocab[${i}].term missing`);
-      if (!v || !VKINDS.includes(v.kind)) errs.push(`vocab[${i}].kind must be practice|review`);
+      if (!v || !VKINDS.includes(v.kind)) errs.push(`vocab[${i}].kind must be ${VKINDS.join('|')}`);
       if (!v || typeof v.ok !== 'boolean') errs.push(`vocab[${i}].ok must be true|false`);
     });
   }
   return errs;
 }
 
-module.exports = { validateLesson, validateFeedback };
+module.exports = { validateLesson, validateFeedback, VKINDS };

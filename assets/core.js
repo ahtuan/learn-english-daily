@@ -52,7 +52,8 @@
       return { kind: 'none' };
     }
     const wd = weekdayOf(iso);
-    if (wd > 5) return { kind: 'none' };
+    // Weekly review: one session on its day (plan.weeklyReview.day, 6 = Saturday) over the week's words and grammar.
+    if (wd > 5) return plan.weeklyReview && plan.weeklyReview.day === wd ? { kind: 'review', id: `${iso}-review` } : { kind: 'none' };
     const offset = daysBetween(plan.cycleStart, iso);
     if (offset >= 0) {
       const week = (Math.floor(offset / 7) % plan.cycleWeeks) + 1;
@@ -190,7 +191,41 @@
     };
   }
 
+  // ---------- finding a word (or a form of it) in text ----------
+  // Strip one common suffix so reluctant/reluctance, distraction/distracted, recommend/recommends match.
+  const SUFFIX = /(ation|tion|sion|ment|ness|ance|ence|ity|ant|ent|ive|ous|ful|able|ible|ing|ed|es|al|ly|s|e|y)$/;
+  function stem(word) {
+    const w = word.toLowerCase();
+    const s = w.replace(SUFFIX, '');
+    return s.length >= 4 ? s : w;
+  }
+  function wordRegex(term, flags) {
+    const parts = term.trim().split(/\s+/).map((w) => stem(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    return new RegExp(`\\b${parts.join('[\\w\'-]*\\s+')}[\\w\'-]*`, flags);
+  }
+  const usesWord = (text, term) => wordRegex(term, 'i').test(text || '');
+  // Hide the word (any form) in text: { text with ____, answers: the forms that were hidden } or null.
+  function blankWord(text, term) {
+    const answers = [];
+    const out = String(text || '').replace(wordRegex(term, 'gi'), (m) => { if (!answers.includes(m)) answers.push(m); return '____'; });
+    return answers.length ? { text: out, answers } : null;
+  }
+
+  // ---------- thinking in English ----------
+  // 1 = bilingual instructions, 2 = English instructions and feedback, 3 = also English gist summaries.
+  function languageStage(levels) {
+    const v = Object.values(levels || {}).filter((x) => typeof x === 'number');
+    const avg = v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0;
+    return avg >= 7 ? 3 : avg >= 6.5 ? 2 : 1;
+  }
+  const countWords = (t) => String(t || '').trim().split(/\s+/).filter(Boolean).length;
+  const wpm = (text, seconds) => (seconds > 0 ? Math.round(countWords(text) / (seconds / 60)) : 0);
+  const VI_LETTERS = /[ăâđêôơưàáạảãầấậẩẫằắặẳẵèéẹẻẽềếệểễìíịỉĩòóọỏõồốộổỗờớợởỡùúụủũừứựửữỳýỵỷỹ]/i;
+  const hasVietnamese = (text) => VI_LETTERS.test(String(text || ''));
+  const englishShare = (items) => (items && items.length ? items.filter((it) => !hasVietnamese(it.prompt)).length / items.length : null);
+
   return {
+    usesWord, blankWord, languageStage, countWords, wpm, hasVietnamese, englishShare,
     SRS_DAYS, srsNew, srsRecord, srsDue, srsStats,
     timerNew, timerStart, timerPause, timerRead, formatClock,
     SKILLS, todayLocal, weekdayOf, addDays, daysBetween, weakestSkill, planForDate,
