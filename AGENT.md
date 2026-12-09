@@ -22,6 +22,23 @@ English-only practice), follow the proportions given here.
 Never drop the Vietnamese word glosses (`vi`, `exampleVi`, …): the page shows them faint and the
 learner can hide them.
 
+**Write Vietnamese the way a Vietnamese teacher would say it, never as a word-by-word
+translation.** Every Vietnamese string (glosses, notes, `explanationVi`, tips, `intro`,
+`translate` prompts, feedback comments) must read as natural everyday Vietnamese. Before writing
+one, ask "would a Vietnamese person actually say this?" Rules:
+- Translate the meaning, not the structure. Re-order the sentence, drop pronouns, merge clauses.
+  ✗ "Tắc nghẽn ở Hà Nội đã tệ hơn kể từ năm 2015" → ✓ "Từ năm 2015, Hà Nội ngày càng tắc đường hơn".
+  ✗ "Trong khi xe điện không thải khí từ ống xả, pin của chúng khó tái chế" → ✓ "Xe điện tuy
+  không xả khí thải, nhưng pin lại khó tái chế".
+- Use the everyday word, not a dictionary calque: "tắc đường / ùn tắc" (not "tắc nghẽn" in every
+  sentence), "sống xanh", "đội mưa", "đành", "tăng vọt".
+- Use Vietnamese linkers naturally: "tuy … nhưng", "dù … vẫn", "còn … thì", "đành", "mới";
+  not "trong khi đó" / "mặc dù … , …" mirrored from English.
+- Keep English grammar terms only where the learner needs them (mệnh đề, danh từ không đếm được,
+  Task Response); otherwise plain words. No "+" or "&" in sentences meant to be read.
+- A `translate` prompt must be a sentence a Vietnamese speaker would really say about the topic;
+  the model answer, not the prompt, carries the English structure.
+
 Read `docs/schema.md` before writing any JSON: it is the contract the website renders (its
 `//` comments are explanations, not part of the JSON). Never hand-edit `lessons/*.html` or
 `data/*.js`. Write JSON into `tmp/` (create it with `mkdir -p tmp`; it is git-ignored) and use the

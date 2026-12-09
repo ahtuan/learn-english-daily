@@ -231,7 +231,7 @@
       placeholder: `Viết 1–3 câu của bạn có dùng "${v.term}"${v.pattern ? ` theo mẫu ${v.pattern.form}` : ''}. Mỗi câu một dòng.` });
     ta.value = state.responses[id] || '';
     const tip = el('p', { class: 'vtip muted small', 'aria-live': 'polite' });
-    const upd = () => { state.responses[id] = ta.value; save(); tip.textContent = usedTip(ta.value, v.term, 'Có dùng từ — agent sẽ chấm và sửa câu cho bạn.'); };
+    const upd = () => { state.responses[id] = ta.value; save(); tip.textContent = usedTip(ta.value, v.term, 'Đã dùng từ này — agent sẽ chấm và sửa câu cho bạn.'); };
     ta.addEventListener('input', upd); upd();
     const use = el('div', { class: 'word-use' }, el('p', { class: 'wf-label', text: 'Dùng ngay: đặt câu của bạn' }), ta, tip);
     return el('li', { class: 'word' },
@@ -286,7 +286,7 @@
       const tip = el('p', { class: 'vtip muted small', 'aria-live': 'polite' });
       const upd = () => {
         state.responses[item.id] = ta.value; save();
-        tip.textContent = usedTip(ta.value, item.term, tr ? 'Có dùng từ. Viết xong thì so với câu mẫu.' : 'Có dùng từ — agent sẽ chấm xem dùng đúng chưa.');
+        tip.textContent = usedTip(ta.value, item.term, tr ? 'Có dùng từ. Viết xong thì so với câu mẫu.' : 'Đã dùng từ này — agent sẽ chấm xem dùng đúng chưa.');
       };
       ta.addEventListener('input', upd);
       upd();
@@ -299,7 +299,7 @@
           result.hidden = false;
           result.replaceChildren(el('span', { class: 'muted small', text: 'Câu mẫu: ' }),
             ...models.map((m) => el('span', { class: 'ex' }, sayBtn(m, 'Nghe câu mẫu'), m)),
-            el('span', { class: 'muted small', text: 'Tự so: đúng mẫu câu chưa, đúng dạng từ chưa? Sửa lại câu của bạn nếu cần — agent chấm lần viết đầu.' }));
+            el('span', { class: 'muted small', text: 'Tự so với câu mẫu: câu của bạn đã đúng mẫu câu và dạng từ chưa? Bạn có thể sửa lại, nhưng agent chấm câu viết lần đầu.' }));
           btn.disabled = true;
         };
         const btn = el('button', { class: 'btn', type: 'button', text: 'So với câu mẫu', onclick: () => { if ((state.responses[item.id] || '').trim() || confirm('Bạn chưa viết gì. Vẫn xem câu mẫu?')) reveal(); } });
@@ -350,7 +350,7 @@
     if (!items.length) return null;
     return el('section', { class: 'lesson-section recap', 'data-skill': 'assessment' },
       el('h2', {}, el('span', { class: 'chip', 'data-skill': 'assessment', text: 'Nhớ lại cuối buổi' }), el('span', { class: 'muted', text: ` ${items.length} từ hôm nay` })),
-      el('p', { class: 'intro', text: 'Làm sau khi xong bài, đừng cuộn lên xem lại. Nhớ lại sau một quãng nghỉ là bước giúp nhớ lâu nhất trong cả buổi. Ngày mai các từ này quay lại trong phần ôn.' }),
+      el('p', { class: 'intro', text: 'Làm phần này sau khi xong bài và đừng cuộn lên xem lại. Cố nhớ lại sau một khoảng nghỉ là cách giúp nhớ từ lâu nhất. Ngày mai các từ này sẽ xuất hiện lại trong phần ôn.' }),
       renderVocabItems(items, null, null));
   }
   function renderReview(items) {
@@ -360,8 +360,8 @@
     return el('section', { class: 'lesson-section review', 'data-skill': ink },
       el('h2', {}, el('span', { class: 'chip', 'data-skill': ink, text: weekly ? 'Từ vựng cả tuần' : 'Ôn từ cũ' }), el('span', { class: 'muted', text: ` ${new Set(items.map((x) => x.term)).size} từ` })),
       el('p', { class: 'intro', text: weekly
-        ? 'Dùng lại các từ của cả tuần trong câu mới, theo ngữ pháp đã học. Làm mà không mở lại bài cũ; từ nào sai sẽ quay lại sớm.'
-        : 'Khởi động 5 phút: nhớ lại từ đã học mà không xem lại bài cũ. Nhớ ra được thì từ sẽ quay lại sau lâu hơn (3 → 7 → 14 → 30 → 60 ngày); quên thì ôn lại vào ngày mai.' }),
+        ? 'Dùng các từ của cả tuần trong những câu mới, kèm ngữ pháp đã học. Đừng mở lại bài cũ; từ nào sai sẽ được ôn lại sớm.'
+        : 'Khởi động 5 phút: nhớ lại các từ đã học, đừng mở bài cũ. Từ nào nhớ được sẽ được giãn lịch ôn (3 → 7 → 14 → 30 → 60 ngày); từ nào quên sẽ ôn lại vào ngày mai.' }),
       renderVocabItems(items, null, null));
   }
   // Weekly review: the week's grammar points and the learner's own recurring mistakes, read before the drills.
@@ -716,7 +716,7 @@
       work && s.intro ? el('p', { class: 'intro', text: s.intro }) : null,
       study ? renderVocab(s.vocab) : null,
       study ? renderGrammar(s.grammar) : null,
-      study ? renderVocabItems(s.practice, 'Luyện dùng từ', 'Cố làm mà không cuộn lên xem thẻ. Đi từ dễ đến khó: nhớ lại → điền vào câu → đổi dạng từ → trả lời và nói lại bằng tiếng Anh → dịch câu theo ngữ pháp → tự viết câu. Sai thì gõ lại cho đúng ngay.') : null,
+      study ? renderVocabItems(s.practice, 'Luyện dùng từ', 'Cố làm mà không cuộn lên xem lại thẻ từ. Bài đi từ dễ đến khó: nhớ lại → điền vào câu → đổi dạng từ → trả lời và nói lại bằng tiếng Anh → dịch câu theo ngữ pháp → tự viết câu. Sai thì gõ lại cho đúng ngay.') : null,
       body,
       work ? renderGist(s.gist, idx) : null);
   }
@@ -743,7 +743,7 @@
   function morningDone() {
     return el('section', { class: 'lesson-section session-end', 'data-skill': 'assessment' },
       el('h2', { text: 'Xong buổi sáng' }),
-      el('p', { class: 'intro', text: 'Bài làm đã được lưu trên máy này. Tối nay quay lại để làm phần còn lại; cuối buổi tối mới nộp bài. Trong ngày, thử dùng 1–2 từ mới khi nói hoặc nhắn tin bằng tiếng Anh.' }),
+      el('p', { class: 'intro', text: 'Bài làm đã được lưu trên máy này. Tối nay quay lại làm phần còn lại rồi nộp bài. Trong ngày, thử dùng 1–2 từ mới khi nói hoặc nhắn tin bằng tiếng Anh.' }),
       el('button', { class: 'btn', type: 'button', text: 'Sang buổi tối', onclick: () => root.querySelector('.session-tabs [data-session="evening"]').click() }));
   }
   const inSession = (node, k) => { if (node && L.sessions) node.dataset.session = k; return node; };
