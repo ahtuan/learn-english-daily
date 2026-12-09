@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "lessonId": "2026-12-09-writing",
+  "answersSubmittedAt": "2026-12-09T14:52:53.951Z",
+  "generatedAt": "2026-12-09T14:53:06.149Z",
+  "model": "ggml-small.en.bin",
+  "items": {
+    "ta": {
+      "part": 0,
+      "clips": 1,
+      "transcript": "I usually go around the city with my friends and rent on the road from this track to another one to see how people are running on the road How they are talking in the park and how they are acting I am not annoying to anything because I just run over the people and not connect to another one so I just go with my friends",
+      "wordCount": 67,
+      "durationSec": 73.6,
+      "wpm": 55,
+      "pauses": {
+        "count": 9,
+        "long": 5,
+        "longestSec": 3,
+        "totalSec": 19.1
+      },
+      "fillers": {
+        "count": 0,
+        "words": []
+      },
+      "repetitions": {
+        "count": 0,
+        "examples": []
+      },
+      "lowConfidence": [
+        {
+          "word": "run",
+          "p": 0.33,
+          "at": 53.9
+        },
+        {
+          "word": "this",
+          "p": 0.37,
+          "at": 15.2
+        },
+        {
+          "word": "and",
+          "p": 0.41,
+          "at": 31
+        },
+        {
+          "word": "are",
+          "p": 0.44,
+          "at": 26.9
+        },
+        {
+          "word": "acting",
+          "p": 0.46,
+          "at": 40.4
+        },
+        {
+          "word": "rent",
+          "p": 0.48,
+          "at": 10.6
+        },
+        {
+          "word": "track",
+          "p": 0.51,
+          "at": 16.9
+        },
+        {
+          "word": "am",
+          "p": 0.59,
+          "at": 47.2
+        }
+      ],
+      "meanConfidence": 0.85
+    }
+  }
+}

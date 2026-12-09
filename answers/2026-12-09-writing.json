@@ -1,0 +1,583 @@
+{
+  "schemaVersion": 1,
+  "lessonId": "2026-12-09-writing",
+  "submittedAt": "2026-12-09T14:52:53.951Z",
+  "timeSpentSec": 10270,
+  "vocab": [
+    {
+      "id": "ws-congestion",
+      "kind": "use",
+      "term": "congestion",
+      "type": "sentence",
+      "prompt": "Đặt câu với \"congestion\" (ease / reduce congestion (in + place))",
+      "given": "To reduce the congestion in city, the head of management propose many solutions. But some of them is not have concise effect in reality. \nThe government want to enhance the air quality in cities, so that they apply the new congestion charge to each vehicle running in centre",
+      "correct": null,
+      "expected": null
+    },
+    {
+      "id": "ws-emission",
+      "kind": "use",
+      "term": "emission",
+      "type": "sentence",
+      "prompt": "Đặt câu với \"emission\" (cut / reduce (carbon) emissions from + N)",
+      "given": "Due to the climate change, government in all of country in the world propose different ways to reduce the emission\nWhen tranditional vehicles running, it emits the carbon dioxit to the environment ",
+      "correct": null,
+      "expected": null
+    },
+    {
+      "id": "ws-restrict",
+      "kind": "use",
+      "term": "restrict",
+      "type": "sentence",
+      "prompt": "Đặt câu với \"restrict\" (restrict + N + to + N)",
+      "given": "The container vehicles is restricted to run in cities in the morning \n\n",
+      "correct": null,
+      "expected": null
+    },
+    {
+      "id": "ws-alternative",
+      "kind": "use",
+      "term": "alternative",
+      "type": "sentence",
+      "prompt": "Đặt câu với \"alternative\" (a (cheap / viable) alternative to + N / V-ing)",
+      "given": "Using public transport is one of the viable alternative to private vehicles",
+      "correct": null,
+      "expected": null
+    },
+    {
+      "id": "ws-sustainable",
+      "kind": "use",
+      "term": "sustainable",
+      "type": "sentence",
+      "prompt": "Đặt câu với \"sustainable\" (a sustainable way to + V)",
+      "given": "People believe that electric car is the sustainable resource",
+      "correct": null,
+      "expected": null
+    },
+    {
+      "id": "ws-invest",
+      "kind": "use",
+      "term": "invest",
+      "type": "sentence",
+      "prompt": "Đặt câu với \"invest\" (invest (money / time) in + N / V-ing)",
+      "given": "To get the wealth in your finance, teenager should learn how to invest money in finance or trading.",
+      "correct": null,
+      "expected": null
+    },
+    {
+      "id": "r1",
+      "kind": "review",
+      "term": "adequate",
+      "type": "define",
+      "prompt": "enough, or good enough, for a particular purpose (adjective) → The hospital does not have ____ staff at night.",
+      "given": "concise",
+      "correct": false,
+      "expected": "adequate",
+      "revised": "adequate"
+    },
+    {
+      "id": "r2",
+      "kind": "review",
+      "term": "concentrate",
+      "type": "define",
+      "prompt": "to give all your attention to one thing (verb) → I can't ____ on my work when my phone keeps buzzing.",
+      "given": "concerntrate ",
+      "correct": false,
+      "expected": "concentrate",
+      "revised": "concentrate"
+    },
+    {
+      "id": "r3",
+      "kind": "review",
+      "term": "consequence",
+      "type": "define",
+      "prompt": "a result, usually a bad one (noun) → Skipping breakfast can have serious ____ for your health.",
+      "given": "impact",
+      "correct": false,
+      "expected": [
+        "consequences",
+        "consequence"
+      ],
+      "revised": "consequences"
+    },
+    {
+      "id": "r4",
+      "kind": "review",
+      "term": "distraction",
+      "type": "respond",
+      "prompt": "A friend asks: \"Why do you study in the library, not at home?\" Answer in one sentence with \"distraction\".",
+      "given": "Because in the library, people are concerntrate on their homework and dont be destracted to others",
+      "correct": false
+    },
+    {
+      "id": "r5",
+      "kind": "review",
+      "term": "evidence",
+      "type": "define",
+      "prompt": "facts that show something is true (uncountable noun) → There is little ____ that this diet works.",
+      "given": "evidence",
+      "correct": true,
+      "expected": "evidence"
+    },
+    {
+      "id": "r6",
+      "kind": "review",
+      "term": "flexible",
+      "type": "define",
+      "prompt": "able to change easily to suit different situations (adjective) → Many companies now offer ____ working hours.",
+      "given": "flexible",
+      "correct": true,
+      "expected": "flexible"
+    },
+    {
+      "id": "r7",
+      "kind": "review",
+      "term": "impact",
+      "type": "define",
+      "prompt": "a strong effect on something (noun) → Tourism has a huge ____ on small islands.",
+      "given": "impact",
+      "correct": true,
+      "expected": "impact"
+    },
+    {
+      "id": "r8",
+      "kind": "review",
+      "term": "productive",
+      "type": "paraphrase",
+      "prompt": "Say it another way with \"productive\": I get a lot of work done in the morning, even though I work from home.",
+      "given": "although I get a productive work in the morning, I work from home ",
+      "correct": false
+    },
+    {
+      "id": "n1",
+      "kind": "practice",
+      "term": "congestion",
+      "type": "define",
+      "prompt": "when the roads are so full of vehicles that traffic hardly moves → ?",
+      "given": "congestion",
+      "correct": true,
+      "expected": "congestion"
+    },
+    {
+      "id": "n2",
+      "kind": "practice",
+      "term": "emission",
+      "type": "define",
+      "prompt": "gases that cars and factories send out into the air (usually plural) → ?",
+      "given": "emission",
+      "correct": true,
+      "expected": [
+        "emissions",
+        "emission"
+      ]
+    },
+    {
+      "id": "n3",
+      "kind": "practice",
+      "term": "restrict",
+      "type": "define",
+      "prompt": "to keep something within a limit, often by a rule (verb) → ?",
+      "given": "restrict",
+      "correct": true,
+      "expected": "restrict"
+    },
+    {
+      "id": "n4",
+      "kind": "practice",
+      "term": "alternative",
+      "type": "define",
+      "prompt": "another option that you can choose instead (noun) → ?",
+      "given": "alternative",
+      "correct": true,
+      "expected": "alternative"
+    },
+    {
+      "id": "n5",
+      "kind": "practice",
+      "term": "sustainable",
+      "type": "define",
+      "prompt": "able to continue for a long time without damaging the environment (adjective) → ?",
+      "given": "sustanable",
+      "correct": false,
+      "expected": "sustainable",
+      "revised": "sustainable"
+    },
+    {
+      "id": "n6",
+      "kind": "practice",
+      "term": "invest",
+      "type": "define",
+      "prompt": "to put money or time into something so you get a benefit later (verb) → ?",
+      "given": "invest",
+      "correct": true,
+      "expected": "invest"
+    },
+    {
+      "id": "n7",
+      "kind": "practice",
+      "term": "congestion",
+      "type": "cloze",
+      "prompt": "The new bridge was built to reduce ___ on the main road into the city.",
+      "given": "congestion",
+      "correct": true,
+      "expected": [
+        "congestion"
+      ]
+    },
+    {
+      "id": "n8",
+      "kind": "practice",
+      "term": "emission",
+      "type": "cloze",
+      "prompt": "Factories must report their carbon ___ every year.",
+      "given": "emission",
+      "correct": false,
+      "expected": [
+        "emissions"
+      ],
+      "revised": "emissions"
+    },
+    {
+      "id": "n9",
+      "kind": "practice",
+      "term": "restrict",
+      "type": "cloze",
+      "prompt": "The museum ___ entry to 200 visitors an hour.",
+      "given": "restricts",
+      "correct": true,
+      "expected": [
+        "restricts",
+        "restricted",
+        "restrict"
+      ]
+    },
+    {
+      "id": "n10",
+      "kind": "practice",
+      "term": "alternative",
+      "type": "cloze",
+      "prompt": "Working from home is a popular ___ to commuting.",
+      "given": "alternative",
+      "correct": true,
+      "expected": [
+        "alternative"
+      ]
+    },
+    {
+      "id": "n11",
+      "kind": "practice",
+      "term": "sustainable",
+      "type": "cloze",
+      "prompt": "We need a more ___ way to deal with plastic waste.",
+      "given": "sustainable",
+      "correct": true,
+      "expected": [
+        "sustainable"
+      ]
+    },
+    {
+      "id": "n12",
+      "kind": "practice",
+      "term": "invest",
+      "type": "cloze",
+      "prompt": "Our school plans to ___ in new computers next year.",
+      "given": "invest",
+      "correct": true,
+      "expected": [
+        "invest"
+      ]
+    },
+    {
+      "id": "n13",
+      "kind": "practice",
+      "term": "congestion",
+      "type": "wordform",
+      "prompt": "The roads are extremely ___ at 6 pm. (CONGESTION)",
+      "given": "congest",
+      "correct": false,
+      "expected": [
+        "congested"
+      ],
+      "revised": "congested"
+    },
+    {
+      "id": "n14",
+      "kind": "practice",
+      "term": "emission",
+      "type": "wordform",
+      "prompt": "Old motorbikes ___ a lot of smoke. (EMISSION)",
+      "given": "emit",
+      "correct": true,
+      "expected": [
+        "emit"
+      ]
+    },
+    {
+      "id": "n15",
+      "kind": "practice",
+      "term": "restrict",
+      "type": "wordform",
+      "prompt": "There are strict ___ on parking in the Old Quarter. (RESTRICT)",
+      "given": "restriction",
+      "correct": false,
+      "expected": [
+        "restrictions"
+      ],
+      "revised": "restrictions"
+    },
+    {
+      "id": "n16",
+      "kind": "practice",
+      "term": "alternative",
+      "type": "wordform",
+      "prompt": "We could take the bus. ___, we could walk. (ALTERNATIVE)",
+      "given": "Alternatively",
+      "correct": true,
+      "expected": [
+        "alternatively"
+      ]
+    },
+    {
+      "id": "n17",
+      "kind": "practice",
+      "term": "sustainable",
+      "type": "wordform",
+      "prompt": "The ___ of the project depends on local support. (SUSTAINABLE)",
+      "given": "sustaince",
+      "correct": false,
+      "expected": [
+        "sustainability"
+      ],
+      "revised": "sustainability"
+    },
+    {
+      "id": "n18",
+      "kind": "practice",
+      "term": "invest",
+      "type": "wordform",
+      "prompt": "Public transport is a good long-term ___. (INVEST)",
+      "given": "investment",
+      "correct": true,
+      "expected": [
+        "investment"
+      ]
+    },
+    {
+      "id": "n19",
+      "kind": "practice",
+      "term": "congestion",
+      "type": "respond",
+      "prompt": "Your friend says: \"Traffic in our city is fine.\" Disagree in one sentence, using \"ease / reduce congestion\".",
+      "given": "While using transport vehicles in the city, people will ease the congestion",
+      "correct": false
+    },
+    {
+      "id": "n20",
+      "kind": "practice",
+      "term": "emission",
+      "type": "paraphrase",
+      "prompt": "Say it another way with \"emissions\": Old motorbikes put a lot of dirty gas into the air.",
+      "given": "Old motorbikes emit dirty gas to the air",
+      "correct": false
+    },
+    {
+      "id": "n21",
+      "kind": "practice",
+      "term": "restrict",
+      "type": "paraphrase",
+      "prompt": "Say it another way with \"restrict … to …\": Only people who live here are allowed to park on this street.",
+      "given": "Restrict guest to parking on this street",
+      "correct": false
+    },
+    {
+      "id": "n22",
+      "kind": "practice",
+      "term": "alternative",
+      "type": "respond",
+      "prompt": "A tourist asks: \"Is a taxi the only way to get to the airport?\" Answer in one sentence with \"an alternative to\".",
+      "given": "You can use public transport as an alternative way to go to the airport ",
+      "correct": false
+    },
+    {
+      "id": "n23",
+      "kind": "practice",
+      "term": "sustainable",
+      "type": "respond",
+      "prompt": "Someone says: \"Everyone should just buy an electric car.\" React in one sentence with \"a sustainable way to\" and while / although.",
+      "given": "Yes, I agree with that, right now electrict car is concerned as a sustainable way to reduce emission",
+      "correct": false
+    },
+    {
+      "id": "n24",
+      "kind": "practice",
+      "term": "invest",
+      "type": "paraphrase",
+      "prompt": "Say it another way with \"invest in\": The government should spend more money on trains.",
+      "given": "The government shoud invest more money in trains",
+      "correct": false
+    },
+    {
+      "id": "n25",
+      "kind": "practice",
+      "term": "invest",
+      "type": "translate",
+      "prompt": "Dù tốn kém, chính phủ vẫn nên đầu tư làm tàu điện ngầm thay vì mở thêm đường.",
+      "given": "Although as a expensive way, the government should invest to metro instead of new road",
+      "correct": null,
+      "expected": [
+        "Even though it is expensive, the government should invest in the metro rather than new roads."
+      ]
+    },
+    {
+      "id": "n26",
+      "kind": "practice",
+      "term": "congestion",
+      "type": "translate",
+      "prompt": "Từ năm 2015, khi xe máy tăng vọt, Hà Nội ngày càng tắc đường hơn.",
+      "given": "since 2015, the number of motobike have a sufinicant increase and it cause more triffic jamp in HaNoi",
+      "correct": null,
+      "expected": [
+        "Congestion in Hanoi has got worse since 2015, when the number of motorbikes rose sharply."
+      ]
+    },
+    {
+      "id": "n27",
+      "kind": "practice",
+      "term": "emission",
+      "type": "translate",
+      "prompt": "Ô tô chạy xăng xả rất nhiều khí thải, còn tàu điện thì gần như không.",
+      "given": "Private car emit a lot of dirty gas whereas metro is almost 0",
+      "correct": null,
+      "expected": [
+        "Petrol cars produce a lot of emissions, whereas electric trains produce almost none.",
+        "Petrol cars produce a lot of emissions. However, electric trains produce almost none."
+      ]
+    },
+    {
+      "id": "n28",
+      "kind": "practice",
+      "term": "alternative",
+      "type": "sentence",
+      "prompt": "Write 2 sentences about how you travel every day: use \"an alternative to\" and one although / while clause.",
+      "given": "Even though people agree with using public transport as an alternative vehicle to protect the environment, they still want to using their motobike for more conveniance ",
+      "correct": null,
+      "expected": null
+    },
+    {
+      "id": "n29",
+      "kind": "practice",
+      "term": "restrict",
+      "type": "sentence",
+      "prompt": "Give your opinion in one sentence: should your city restrict motorbikes? Use \"restrict … to …\" and \"even though\".",
+      "given": "Honestly, I am in the group of people that using motobike to work. And I think the government just restrict motobikes to run in city while the infrastructure adapted the need of using.",
+      "correct": null,
+      "expected": null
+    },
+    {
+      "id": "rc-congestion",
+      "kind": "recap",
+      "term": "congestion",
+      "type": "recall",
+      "prompt": "A new metro line would ease ____ in the city centre.",
+      "given": "congestion",
+      "correct": true,
+      "expected": [
+        "congestion"
+      ]
+    },
+    {
+      "id": "rc-emission",
+      "kind": "recap",
+      "term": "emission",
+      "type": "recall",
+      "prompt": "The city wants to cut ____ from old motorbikes.",
+      "given": "emission",
+      "correct": false,
+      "expected": [
+        "emissions"
+      ],
+      "revised": "emissions"
+    },
+    {
+      "id": "rc-restrict",
+      "kind": "recap",
+      "term": "restrict",
+      "type": "recall",
+      "prompt": "Some cities ____ car use to weekends.",
+      "given": "restrict",
+      "correct": true,
+      "expected": [
+        "restrict"
+      ]
+    },
+    {
+      "id": "rc-alternative",
+      "kind": "recap",
+      "term": "alternative",
+      "type": "recall",
+      "prompt": "Cycling is a healthy ____ to driving.",
+      "given": "alternative",
+      "correct": true,
+      "expected": [
+        "alternative"
+      ]
+    },
+    {
+      "id": "rc-sustainable",
+      "kind": "recap",
+      "term": "sustainable",
+      "type": "recall",
+      "prompt": "Trams are a ____ way to move large numbers of people.",
+      "given": "sustainable",
+      "correct": true,
+      "expected": [
+        "sustainable"
+      ]
+    },
+    {
+      "id": "rc-invest",
+      "kind": "recap",
+      "term": "invest",
+      "type": "recall",
+      "prompt": "The government should ____ in public transport.",
+      "given": "invest",
+      "correct": true,
+      "expected": [
+        "invest"
+      ]
+    }
+  ],
+  "fluency": {
+    "thinkAloud": {
+      "id": "ta",
+      "prompt": "How do you usually get around your city, and what annoys you most about it? Would you change anything? Why?",
+      "transcript": "I usually go around the city with my friends and runs around on the road from Street from this trip to to another one to see how people running on the road all day talking on in the park and how Javier 19 I'm not annoying to anything because I just run over the people and not connect to another one so I just go with my friend",
+      "durationSec": 78,
+      "audio": [
+        "recordings/2026-12-09-writing/ta-1.webm"
+      ],
+      "wpm": 52
+    },
+    "freeWrite": {
+      "prompt": "Imagine your city ten years from now. Describe one change to transport you would like to see, and why it matters to you.",
+      "text": "Right now I am leaving living at Ho chChi Minh city for a long time since 2015. And If iI can imageing that after ten years I would like to tell you that should be soame ưiwith Sahanghai, the most city in the workld for speed of improvement. They can have so many metro that let people to go easirẻ er from place to place with the minuimum time. They can concern with that waliking time as practice for the exercise. The air pcondition should be better with current one, people from the highst  building can see the ground eaissier with just see a durty cloud right now. ",
+      "wordCount": 108,
+      "secondsUsed": 300,
+      "wpm": 22
+    }
+  },
+  "sections": [
+    {
+      "skill": "writing",
+      "objective": null,
+      "selfReported": null,
+      "writing": {
+        "task": "task2",
+        "text": "In my opinion, I partly agree with that should restrict private cars running in city centre to ease congestion and air pollution. Because of the currently infrastructure in Vietnam is not able to meet the need of using public transport for daily working. \n\nThere are various reason to agree with using public transport as an alternative vehicles for tranditional car and motobike. On top of that can concern as reduce emission from oil or facal source vehicel. With a huge amount of people working or living in Hanoi center, it will emit a lot of gas during using. And that will impact on the climate. Look back to the covid 19 period, when everyone be in the apendic and only stay at home for two to three month, the air quality was increase suffnifiance. Beside of that the congestion will reduce while people choose public transport to go to school, to work and hang out. Currently right now, Hanoi is one of the most city in the world get the heavy effort on the road at rush time. Imaging that you can leave your workplace at 5 o'clock and spend one or two hours to go home. That so terrible for your life. \n\nOn the other hand, with the current instruction of cities right now restrict government to apply that rule in center. The number of transport running per day, the space during using is not adequate enough. Back to the picture of Hanoi right now, although we can have metro and bus, people still want to go with their car for more convinence. One of the famous of Hanoi is the old street, and on those street we can find so many store and restaurant. Without going with car or bike, people hard to reach here and they will take a lot of time walking from place to place. \n\nIn conclusion, I think the government should invest more about building new metro line, new bus road to connect from place to place before restricting private car in centre. ",
+        "wordCount": 339
+      },
+      "speaking": null,
+      "gist": null
+    }
+  ]
+}
