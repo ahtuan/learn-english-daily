@@ -1,0 +1,627 @@
+{
+  "schemaVersion": 1,
+  "lessonId": "2026-12-10-speaking",
+  "submittedAt": "2026-12-10T13:25:48.894Z",
+  "timeSpentSec": 2780,
+  "vocab": [
+    {
+      "id": "ws-routine",
+      "kind": "use",
+      "term": "routine",
+      "type": "sentence",
+      "prompt": "Đặt câu với \"routine\" (stick to a (daily) routine)",
+      "given": "My skincare routine start with washing my face, brushing my teeth and applying serum to my face also. \nYesterday I broke my routine with the laziness",
+      "correct": null,
+      "expected": null
+    },
+    {
+      "id": "ws-maintain",
+      "kind": "use",
+      "term": "maintain",
+      "type": "sentence",
+      "prompt": "Đặt câu với \"maintain\" (maintain a healthy + N)",
+      "given": "Youngers should do exercise to maintain their healthy lifestyle \n",
+      "correct": null,
+      "expected": null
+    },
+    {
+      "id": "ws-balance",
+      "kind": "use",
+      "term": "balance",
+      "type": "sentence",
+      "prompt": "Đặt câu với \"balance\" (strike a balance between A and B)",
+      "given": "On balance, a man should care more about their healthy",
+      "correct": null,
+      "expected": null
+    },
+    {
+      "id": "rv1",
+      "kind": "review",
+      "term": "recommend",
+      "type": "define",
+      "prompt": "to say that something is good or suggest that someone should do it (verb) → My doctor ____ that I drink more water.",
+      "given": "advice",
+      "correct": false,
+      "expected": [
+        "recommends"
+      ],
+      "revised": "recommends"
+    },
+    {
+      "id": "rv2",
+      "kind": "review",
+      "term": "adequate",
+      "type": "paraphrase",
+      "prompt": "Say it another way with \"adequate\": There are not enough nurses to take care of all the patients.",
+      "given": "There are not adequate nurses to take care of all the patients",
+      "correct": false
+    },
+    {
+      "id": "rv3",
+      "kind": "review",
+      "term": "alternative",
+      "type": "define",
+      "prompt": "another choice that you can take instead (noun) → Many people see cycling as a cheap ____ to the bus.",
+      "given": "alternative",
+      "correct": true,
+      "expected": [
+        "alternative"
+      ]
+    },
+    {
+      "id": "rv4",
+      "kind": "review",
+      "term": "concentrate",
+      "type": "respond",
+      "prompt": "Your sister says she cannot study at home. Give her a tip in one sentence with \"concentrate on\".",
+      "given": "You can download a lock app and install to your phone, that will help you concentrate on homework",
+      "correct": false
+    },
+    {
+      "id": "rv5",
+      "kind": "review",
+      "term": "congestion",
+      "type": "define",
+      "prompt": "a situation where traffic moves very slowly because there are too many vehicles (noun) → ?",
+      "given": "congestion",
+      "correct": true,
+      "expected": [
+        "congestion"
+      ]
+    },
+    {
+      "id": "rv6",
+      "kind": "review",
+      "term": "consequence",
+      "type": "paraphrase",
+      "prompt": "Say it another way with \"consequences\": If you never sleep enough, your health will suffer badly.",
+      "given": "",
+      "correct": false,
+      "revised": "I can not able to write it down in another way"
+    },
+    {
+      "id": "rv7",
+      "kind": "review",
+      "term": "distraction",
+      "type": "respond",
+      "prompt": "A friend asks: \"Why do you turn off notifications when you study?\" Answer in one sentence with \"distraction\".",
+      "given": "because the notification distracts me concerntrate to learn",
+      "correct": false
+    },
+    {
+      "id": "rv8",
+      "kind": "review",
+      "term": "emission",
+      "type": "cloze",
+      "prompt": "Electric buses produce much lower ___ than diesel ones.",
+      "given": "emission",
+      "correct": true,
+      "expected": [
+        "emissions",
+        "emission"
+      ]
+    },
+    {
+      "id": "v1",
+      "kind": "practice",
+      "term": "routine",
+      "type": "define",
+      "prompt": "the usual order in which you do things every day (noun) → ?",
+      "given": "",
+      "correct": false,
+      "expected": [
+        "routine"
+      ]
+    },
+    {
+      "id": "v2",
+      "kind": "practice",
+      "term": "maintain",
+      "type": "define",
+      "prompt": "to keep something at the same level or in good condition (verb) → ?",
+      "given": "",
+      "correct": false,
+      "expected": [
+        "maintain"
+      ]
+    },
+    {
+      "id": "v3",
+      "kind": "practice",
+      "term": "balance",
+      "type": "define",
+      "prompt": "a situation where different things get the right amount of attention (noun) → ?",
+      "given": "",
+      "correct": false,
+      "expected": [
+        "balance"
+      ]
+    },
+    {
+      "id": "v4",
+      "kind": "practice",
+      "term": "motivation",
+      "type": "define",
+      "prompt": "the feeling of wanting to do something and being willing to work for it (noun) → ?",
+      "given": "",
+      "correct": false,
+      "expected": [
+        "motivation"
+      ]
+    },
+    {
+      "id": "v5",
+      "kind": "practice",
+      "term": "affordable",
+      "type": "define",
+      "prompt": "not too expensive for most people to pay (adjective) → ?",
+      "given": "",
+      "correct": false,
+      "expected": [
+        "affordable"
+      ]
+    },
+    {
+      "id": "v6",
+      "kind": "practice",
+      "term": "benefit",
+      "type": "define",
+      "prompt": "to get something good from something (verb) → ?",
+      "given": "",
+      "correct": false,
+      "expected": [
+        "benefit"
+      ]
+    },
+    {
+      "id": "v7",
+      "kind": "practice",
+      "term": "routine",
+      "type": "cloze",
+      "prompt": "After years of shift work, her sleep ___ is completely out of order.",
+      "given": "",
+      "correct": false,
+      "expected": [
+        "routine"
+      ]
+    },
+    {
+      "id": "v8",
+      "kind": "practice",
+      "term": "maintain",
+      "type": "cloze",
+      "prompt": "It costs a lot of money to ___ an old building like this one.",
+      "given": "",
+      "correct": false,
+      "expected": [
+        "maintain"
+      ]
+    },
+    {
+      "id": "v9",
+      "kind": "practice",
+      "term": "balance",
+      "type": "cloze",
+      "prompt": "Good time management means finding a ___ between work and play.",
+      "given": "",
+      "correct": false,
+      "expected": [
+        "balance"
+      ]
+    },
+    {
+      "id": "v10",
+      "kind": "practice",
+      "term": "motivation",
+      "type": "cloze",
+      "prompt": "Many students lose ___ when they get low marks.",
+      "given": "",
+      "correct": false,
+      "expected": [
+        "motivation"
+      ]
+    },
+    {
+      "id": "v11",
+      "kind": "practice",
+      "term": "affordable",
+      "type": "cloze",
+      "prompt": "The shop sells ___ clothes, so students go there a lot.",
+      "given": "",
+      "correct": false,
+      "expected": [
+        "affordable"
+      ]
+    },
+    {
+      "id": "v12",
+      "kind": "practice",
+      "term": "benefit",
+      "type": "cloze",
+      "prompt": "Elderly people can ___ from regular walks in the park.",
+      "given": "",
+      "correct": false,
+      "expected": [
+        "benefit"
+      ]
+    },
+    {
+      "id": "v13",
+      "kind": "practice",
+      "term": "routine",
+      "type": "wordform",
+      "prompt": "He checks his email ___ before breakfast. (ROUTINE)",
+      "given": "",
+      "correct": false,
+      "expected": [
+        "routinely"
+      ]
+    },
+    {
+      "id": "v14",
+      "kind": "practice",
+      "term": "maintain",
+      "type": "wordform",
+      "prompt": "The ___ of the old bridge costs the city a lot every year. (MAINTAIN)",
+      "given": "",
+      "correct": false,
+      "expected": [
+        "maintenance"
+      ]
+    },
+    {
+      "id": "v15",
+      "kind": "practice",
+      "term": "balance",
+      "type": "wordform",
+      "prompt": "A ___ diet includes fruit, vegetables and protein. (BALANCE)",
+      "given": "",
+      "correct": false,
+      "expected": [
+        "balanced"
+      ]
+    },
+    {
+      "id": "v16",
+      "kind": "practice",
+      "term": "motivation",
+      "type": "wordform",
+      "prompt": "She is very ___ and studies every night. (MOTIVATION)",
+      "given": "",
+      "correct": false,
+      "expected": [
+        "motivated"
+      ]
+    },
+    {
+      "id": "v17",
+      "kind": "practice",
+      "term": "affordable",
+      "type": "wordform",
+      "prompt": "Many young people cannot ___ to buy a flat in the city. (AFFORDABLE)",
+      "given": "",
+      "correct": false,
+      "expected": [
+        "afford"
+      ]
+    },
+    {
+      "id": "v18",
+      "kind": "practice",
+      "term": "benefit",
+      "type": "wordform",
+      "prompt": "Drinking water has many ___ effects on your skin. (BENEFIT)",
+      "given": "",
+      "correct": false,
+      "expected": [
+        "beneficial"
+      ]
+    },
+    {
+      "id": "v19",
+      "kind": "practice",
+      "term": "routine",
+      "type": "respond",
+      "prompt": "Your friend says: \"I can never sleep well.\" Give one piece of advice using \"stick to a routine\".",
+      "given": "",
+      "correct": false
+    },
+    {
+      "id": "v20",
+      "kind": "practice",
+      "term": "maintain",
+      "type": "paraphrase",
+      "prompt": "Say it another way with \"maintain a healthy\": My grandmother stays healthy by eating well and walking every day.",
+      "given": "",
+      "correct": false
+    },
+    {
+      "id": "v21",
+      "kind": "practice",
+      "term": "balance",
+      "type": "respond",
+      "prompt": "A classmate says: \"I only study, I never play.\" Reply in one sentence with \"strike a balance between\".",
+      "given": "",
+      "correct": false
+    },
+    {
+      "id": "v22",
+      "kind": "practice",
+      "term": "motivation",
+      "type": "respond",
+      "prompt": "Your friend wants to run every morning but feels lazy. Say one sentence using \"the motivation to\".",
+      "given": "",
+      "correct": false
+    },
+    {
+      "id": "v23",
+      "kind": "practice",
+      "term": "affordable",
+      "type": "paraphrase",
+      "prompt": "Say it another way with \"affordable for\": Many students cannot pay for the new gym because it is too expensive.",
+      "given": "",
+      "correct": false
+    },
+    {
+      "id": "v24",
+      "kind": "practice",
+      "term": "benefit",
+      "type": "respond",
+      "prompt": "A friend asks: \"Why do you go swimming every week?\" Answer in one sentence with \"benefit from\".",
+      "given": "",
+      "correct": false
+    },
+    {
+      "id": "v25",
+      "kind": "practice",
+      "term": "benefit",
+      "type": "translate",
+      "prompt": "Hồi nhỏ tôi hay ngủ muộn, nhưng bây giờ tôi hưởng lợi từ việc dậy sớm.",
+      "given": "",
+      "correct": null,
+      "expected": [
+        "I used to go to bed late when I was a child, but now I benefit from getting up early."
+      ]
+    },
+    {
+      "id": "v26",
+      "kind": "practice",
+      "term": "balance",
+      "type": "translate",
+      "prompt": "Mặc dù công việc rất bận, tôi vẫn cố cân bằng giữa làm việc và nghỉ ngơi.",
+      "given": "",
+      "correct": null,
+      "expected": [
+        "Although I am very busy at work, I try to strike a balance between work and rest.",
+        "Even though my job is busy, I try to keep a balance between work and rest."
+      ]
+    },
+    {
+      "id": "v27",
+      "kind": "practice",
+      "term": "maintain",
+      "type": "translate",
+      "prompt": "Từ khi chuyển đến đây, tôi đã duy trì thói quen chạy bộ mỗi sáng.",
+      "given": "",
+      "correct": null,
+      "expected": [
+        "Since I moved here, I have maintained a habit of running every morning.",
+        "I have maintained a morning running routine since I moved here."
+      ]
+    },
+    {
+      "id": "v28",
+      "kind": "practice",
+      "term": "routine",
+      "type": "sentence",
+      "prompt": "Write 2 sentences about your own daily routine: use \"stick to a routine\" and \"used to\" (what you did in the past, what you do now).",
+      "given": "",
+      "correct": null,
+      "expected": null
+    },
+    {
+      "id": "v29",
+      "kind": "practice",
+      "term": "affordable",
+      "type": "sentence",
+      "prompt": "Give your opinion in one or two sentences: is it easy to live a healthy life in your city? Use \"affordable for\" and \"although / while\".",
+      "given": "",
+      "correct": null,
+      "expected": null
+    },
+    {
+      "id": "rc-routine",
+      "kind": "recap",
+      "term": "routine",
+      "type": "recall",
+      "prompt": "I try to stick to a ____ even at weekends.",
+      "given": "",
+      "correct": false,
+      "expected": [
+        "routine"
+      ]
+    },
+    {
+      "id": "rc-maintain",
+      "kind": "recap",
+      "term": "maintain",
+      "type": "recall",
+      "prompt": "Older people need to ____ a healthy diet.",
+      "given": "",
+      "correct": false,
+      "expected": [
+        "maintain"
+      ]
+    },
+    {
+      "id": "rc-balance",
+      "kind": "recap",
+      "term": "balance",
+      "type": "recall",
+      "prompt": "It is difficult to strike a ____ between work and rest.",
+      "given": "",
+      "correct": false,
+      "expected": [
+        "balance"
+      ]
+    },
+    {
+      "id": "rc-motivation",
+      "kind": "recap",
+      "term": "motivation",
+      "type": "recall",
+      "prompt": "I lack the ____ to exercise after work.",
+      "given": "",
+      "correct": false,
+      "expected": [
+        "motivation"
+      ]
+    },
+    {
+      "id": "rc-affordable",
+      "kind": "recap",
+      "term": "affordable",
+      "type": "recall",
+      "prompt": "Public gyms should be ____ for students.",
+      "given": "",
+      "correct": false,
+      "expected": [
+        "affordable"
+      ]
+    },
+    {
+      "id": "rc-benefit",
+      "kind": "recap",
+      "term": "benefit",
+      "type": "recall",
+      "prompt": "Most students ____ from taking short breaks.",
+      "given": "",
+      "correct": false,
+      "expected": [
+        "benefit"
+      ]
+    }
+  ],
+  "fluency": {
+    "thinkAloud": {
+      "id": "ta",
+      "prompt": "What do you usually do in the first hour after you wake up, and would you like to change it? Why?",
+      "transcript": "ohms after I wake up I usually spend a lot of time to lying on the bed and using my phone to to build a new contain with the tiktok application the Facebook application to view the news and I think that's the bad habit for me right now and I would like to change it so that's why I plan to learning English in the morning there was a size in the mouth morning to get the nice body and at the house for me right",
+      "durationSec": 73,
+      "audio": [
+        "recordings/2026-12-10-speaking/ta-1.webm"
+      ],
+      "wpm": 72
+    },
+    "freeWrite": {
+      "prompt": "Describe a healthy habit you would like to start this month, and explain what could help you to keep going.",
+      "text": "",
+      "wordCount": 0,
+      "secondsUsed": 0,
+      "wpm": 0
+    }
+  },
+  "sections": [
+    {
+      "skill": "speaking",
+      "objective": null,
+      "selfReported": null,
+      "writing": null,
+      "speaking": [
+        {
+          "id": "s1",
+          "part": 1,
+          "prompt": "What is your daily routine like on a working day or a school day?",
+          "transcript": "oh my daily routine you start from I wake up at around 7:00 and I spend one time to read in the news getting the funny videos after that I washed my teeth and wash my face and do the skincare roasting routine and then I will back to work at 8:30 to check my email first day anything new to capture or need me to Chase on some ticket and it will working and I will Walking In to 11:00 and a half because I right now I'm working from and walk from home so my my time I okay again I can I can I can spend a lot of time for my personal working after lunch I talked to to check my email again and do some work for my work check until 5:00 a.m. 5:00 p.m. testing enough for my working day",
+          "durationSec": 154,
+          "audio": [
+            "recordings/2026-12-10-speaking/s1-1.webm"
+          ]
+        },
+        {
+          "id": "s2",
+          "part": 1,
+          "prompt": "Do you prefer to do exercise in the morning or in the evening? Why?",
+          "transcript": "actually I refer to do to take the exercise in the morning because as I I've written in the internet they have many research to to tell that during the exercise in the morning will get you have met back today a bath today about the bathtub have a good day more than you doing in the evenings beside that that will help you to to lose your weight easily then doing it in the evening I am not really to recommend a doing in the evening because of if we are we are exercise to play so you need to take a bath to play so maybe it will have some risks on your health ",
+          "durationSec": 95,
+          "audio": [
+            "recordings/2026-12-10-speaking/s2-1.webm"
+          ]
+        },
+        {
+          "id": "s3",
+          "part": 1,
+          "prompt": "Did you do more exercise when you were younger than you do now?",
+          "transcript": "look back to around to 3 3 years ago so I think I have more energy than right now I I I I do a lot of spark like swimming running and exercise more Society like a with our with no wait I will have three days for swimming in 2 days for running on the road like like quick with the Run running up for it's 5:00 to running around the the area of the areas in in my apartment for 2 hours and then I go back to my my arms and take a bath and up to that I spoke with my daily but for the swimming day I I that will make me more busy than running so with a wake up early and stop working early then you show so I completely around 3:00 p.m. so I like to ride my motorbike to the the pool in stock remaining for one and a half hours and after that I go back to my home and buy some food for for dinner",
+          "durationSec": 158,
+          "audio": [
+            "recordings/2026-12-10-speaking/s3-1.webm"
+          ]
+        },
+        {
+          "id": "s4",
+          "part": 1,
+          "prompt": "Is there anything you would like to change about your daily routine?",
+          "transcript": "country right now I'm trying to change my daily routine because of a concerned right now I have a bad routine in in my diary I start work I spend a lot of time after I wake up for for videos and like relaxing so I don't want it anymore so I want to change it those like one day with a busy busy fly but to learn about English to get it make me able to achieve the house certificate with 8:00 a.m. wake me after that I want to do my for exercising I I and my feeling right now my house enough good enough so I need to write text and make your maintain my house",
+          "durationSec": 85,
+          "audio": [
+            "recordings/2026-12-10-speaking/s4-1.webm"
+          ]
+        },
+        {
+          "id": "s5",
+          "part": 2,
+          "prompt": "Describe a time when you tried to build a new healthy habit (for example, exercising, eating better or sleeping earlier).",
+          "transcript": "",
+          "durationSec": 0,
+          "audio": []
+        },
+        {
+          "id": "s6",
+          "part": 3,
+          "prompt": "Why do some people find it difficult to keep a healthy lifestyle?",
+          "transcript": "",
+          "durationSec": 0,
+          "audio": []
+        },
+        {
+          "id": "s7",
+          "part": 3,
+          "prompt": "Should governments make healthy activities such as sports more affordable? How?",
+          "transcript": "",
+          "durationSec": 0,
+          "audio": []
+        },
+        {
+          "id": "s8",
+          "part": 3,
+          "prompt": "Do you think people today are healthier than people in the past? Why or why not?",
+          "transcript": "",
+          "durationSec": 0,
+          "audio": []
+        }
+      ],
+      "gist": null
+    }
+  ]
+}

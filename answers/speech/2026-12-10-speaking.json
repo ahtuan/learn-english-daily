@@ -1,0 +1,606 @@
+{
+  "schemaVersion": 1,
+  "lessonId": "2026-12-10-speaking",
+  "answersSubmittedAt": "2026-12-10T13:25:48.894Z",
+  "generatedAt": "2026-12-10T13:26:01.326Z",
+  "model": "ggml-small.en.bin",
+  "items": {
+    "s1": {
+      "part": 1,
+      "clips": 1,
+      "transcript": "Uh my dining routine you start from I wake up at around seven oclock and I spend one time to within the meals getting the uh funny results After that I wash my teeth and wash my face and do the skin care routine And then I will back to work at eight and a half to check my email first the editing need to capture or need to change on some ticket And it will walk in and I will walk in to 11 and a half because I right now I'm working from I walk from home so my my time like I came I came I came I came I came uh spend a lot of time for my personal working After lunch I start to uh to check my email again and uh do some work for my work check until 5 pm 5 pm Uh I think that's enough for my working day",
+      "wordCount": 158,
+      "durationSec": 153.5,
+      "wpm": 62,
+      "pauses": {
+        "count": 23,
+        "long": 9,
+        "longestSec": 7.4,
+        "totalSec": 49.9
+      },
+      "fillers": {
+        "count": 6,
+        "words": [
+          "uh",
+          "uh",
+          "uh",
+          "uh",
+          "uh",
+          "uh"
+        ]
+      },
+      "repetitions": {
+        "count": 1,
+        "examples": [
+          "my my"
+        ]
+      },
+      "lowConfidence": [
+        {
+          "word": "pm",
+          "p": 0.13,
+          "at": 142.8
+        },
+        {
+          "word": "walk",
+          "p": 0.14,
+          "at": 74.6
+        },
+        {
+          "word": "within",
+          "p": 0.14,
+          "at": 18.2
+        },
+        {
+          "word": "like",
+          "p": 0.22,
+          "at": 99.9
+        },
+        {
+          "word": "and",
+          "p": 0.32,
+          "at": 13
+        },
+        {
+          "word": "the",
+          "p": 0.36,
+          "at": 56.2
+        },
+        {
+          "word": "11",
+          "p": 0.36,
+          "at": 82.6
+        },
+        {
+          "word": "need",
+          "p": 0.41,
+          "at": 57.8
+        },
+        {
+          "word": "spend",
+          "p": 0.48,
+          "at": 114
+        },
+        {
+          "word": "that's",
+          "p": 0.49,
+          "at": 152.5
+        },
+        {
+          "word": "around",
+          "p": 0.49,
+          "at": 7
+        },
+        {
+          "word": "check",
+          "p": 0.49,
+          "at": 137.9
+        },
+        {
+          "word": "routine",
+          "p": 0.54,
+          "at": 37.1
+        },
+        {
+          "word": "change",
+          "p": 0.57,
+          "at": 60.5
+        },
+        {
+          "word": "back",
+          "p": 0.57,
+          "at": 43.8
+        },
+        {
+          "word": "to",
+          "p": 0.58,
+          "at": 81.8
+        },
+        {
+          "word": "one",
+          "p": 0.59,
+          "at": 16.7
+        },
+        {
+          "word": "eight",
+          "p": 0.59,
+          "at": 47.9
+        },
+        {
+          "word": "because",
+          "p": 0.59,
+          "at": 92.3
+        },
+        {
+          "word": "I'm",
+          "p": 0.6,
+          "at": 94.3
+        }
+      ],
+      "meanConfidence": 0.83
+    },
+    "s2": {
+      "part": 1,
+      "clips": 1,
+      "transcript": "Uh actually I prefer to go to take the exercise in the morning because uh as I uh as with the internet they have many research uh to to tell that doing the exercise in the morning will uh get you have a better uh better day Better Better Have a good day More than you're doing in the evenings Uh besides that uh that will help you to to lose your weight easily Um then doing it in the evening Uh I um not really to recommend they are doing in the evening because uh if we are uh we had uh exercise to play so you need to take a bath to play Maybe it will have some risk on your health",
+      "wordCount": 124,
+      "durationSec": 94.2,
+      "wpm": 79,
+      "pauses": {
+        "count": 12,
+        "long": 2,
+        "longestSec": 3,
+        "totalSec": 20.2
+      },
+      "fillers": {
+        "count": 14,
+        "words": [
+          "uh",
+          "uh",
+          "uh",
+          "uh",
+          "uh",
+          "uh",
+          "uh",
+          "uh",
+          "um",
+          "uh",
+          "um",
+          "uh",
+          "uh",
+          "uh"
+        ]
+      },
+      "repetitions": {
+        "count": 3,
+        "examples": [
+          "to to",
+          "better better",
+          "to to"
+        ]
+      },
+      "lowConfidence": [
+        {
+          "word": "will",
+          "p": 0.24,
+          "at": 85.7
+        },
+        {
+          "word": "bath",
+          "p": 0.3,
+          "at": 83
+        },
+        {
+          "word": "with",
+          "p": 0.3,
+          "at": 10
+        },
+        {
+          "word": "you're",
+          "p": 0.32,
+          "at": 41
+        },
+        {
+          "word": "doing",
+          "p": 0.36,
+          "at": 60
+        },
+        {
+          "word": "risk",
+          "p": 0.44,
+          "at": 87
+        },
+        {
+          "word": "had",
+          "p": 0.47,
+          "at": 77.3
+        },
+        {
+          "word": "it",
+          "p": 0.48,
+          "at": 85.5
+        },
+        {
+          "word": "they",
+          "p": 0.51,
+          "at": 69.5
+        },
+        {
+          "word": "have",
+          "p": 0.56,
+          "at": 23.4
+        },
+        {
+          "word": "Have",
+          "p": 0.57,
+          "at": 38
+        },
+        {
+          "word": "I",
+          "p": 0.59,
+          "at": 64
+        },
+        {
+          "word": "a",
+          "p": 0.59,
+          "at": 23.4
+        },
+        {
+          "word": "go",
+          "p": 0.59,
+          "at": 2.9
+        }
+      ],
+      "meanConfidence": 0.88
+    },
+    "s3": {
+      "part": 1,
+      "clips": 1,
+      "transcript": "Uh look back to around two three three years ago So uh I think I have more energy than right now I uh I I do a lot of spot like swimming running and exercise more exercise like um uh with uh within a week I will have three days for swimming and two days for running on the road uh uh like uh um like quickly with the road running uh I I wake up for a final block to running around the area in my apartment for two hours And then I go back to my home and take a bath And after that I start with my diary But for the swimming day that will make me more busy than running So I wake up early and start working early Then you show So I complete it around 3 pm So I like to ride my motorbike to the pool and start swimming for one and a half hours And after that I go back to my home and buy some food for dinner",
+      "wordCount": 177,
+      "durationSec": 156.8,
+      "wpm": 68,
+      "pauses": {
+        "count": 13,
+        "long": 4,
+        "longestSec": 4.3,
+        "totalSec": 26.6
+      },
+      "fillers": {
+        "count": 11,
+        "words": [
+          "uh",
+          "uh",
+          "uh",
+          "um",
+          "uh",
+          "uh",
+          "uh",
+          "uh",
+          "uh",
+          "um",
+          "uh"
+        ]
+      },
+      "repetitions": {
+        "count": 3,
+        "examples": [
+          "three three",
+          "i i",
+          "i i"
+        ]
+      },
+      "lowConfidence": [
+        {
+          "word": "within",
+          "p": 0.11,
+          "at": 38.1
+        },
+        {
+          "word": "pm",
+          "p": 0.24,
+          "at": 133.9
+        },
+        {
+          "word": "around",
+          "p": 0.26,
+          "at": 2.9
+        },
+        {
+          "word": "spot",
+          "p": 0.26,
+          "at": 24.5
+        },
+        {
+          "word": "do",
+          "p": 0.31,
+          "at": 23.2
+        },
+        {
+          "word": "to",
+          "p": 0.34,
+          "at": 67.4
+        },
+        {
+          "word": "pool",
+          "p": 0.37,
+          "at": 140.2
+        },
+        {
+          "word": "block",
+          "p": 0.37,
+          "at": 66.2
+        },
+        {
+          "word": "home",
+          "p": 0.43,
+          "at": 92.8
+        },
+        {
+          "word": "final",
+          "p": 0.45,
+          "at": 65.7
+        },
+        {
+          "word": "like",
+          "p": 0.48,
+          "at": 135.8
+        },
+        {
+          "word": "road",
+          "p": 0.5,
+          "at": 56.9
+        },
+        {
+          "word": "exercise",
+          "p": 0.5,
+          "at": 34.3
+        },
+        {
+          "word": "I",
+          "p": 0.51,
+          "at": 122
+        },
+        {
+          "word": "two",
+          "p": 0.52,
+          "at": 4.5
+        },
+        {
+          "word": "you",
+          "p": 0.53,
+          "at": 128.5
+        },
+        {
+          "word": "it",
+          "p": 0.53,
+          "at": 132
+        },
+        {
+          "word": "that",
+          "p": 0.54,
+          "at": 116.6
+        },
+        {
+          "word": "complete",
+          "p": 0.55,
+          "at": 130.7
+        },
+        {
+          "word": "and",
+          "p": 0.55,
+          "at": 150.4
+        }
+      ],
+      "meanConfidence": 0.84
+    },
+    "s4": {
+      "part": 1,
+      "clips": 1,
+      "transcript": "Currently right now I'm trying to change my diet routine because uh as concerned right now I have a bad routine in in my diet I start work I spend a lot of time after I wake up for for videos and like relaxing so I don't want to eat anymore I uh I want to change it to start my day with uh a busy busy lifestyle work uh to learn about English to get make me able to achieve as certificate with 988 and with 98 Uh after that I want to do more for exercise because I I and my feeling right now my house is not good enough so I need to uh practice and make yall maintain my my health",
+      "wordCount": 125,
+      "durationSec": 84.1,
+      "wpm": 89,
+      "pauses": {
+        "count": 4,
+        "long": 1,
+        "longestSec": 2.4,
+        "totalSec": 5.7
+      },
+      "fillers": {
+        "count": 6,
+        "words": [
+          "uh",
+          "uh",
+          "uh",
+          "uh",
+          "uh",
+          "uh"
+        ]
+      },
+      "repetitions": {
+        "count": 5,
+        "examples": [
+          "in in",
+          "for for",
+          "busy busy",
+          "i i",
+          "my my"
+        ]
+      },
+      "lowConfidence": [
+        {
+          "word": "work",
+          "p": 0.19,
+          "at": 37.3
+        },
+        {
+          "word": "right",
+          "p": 0.2,
+          "at": 8.5
+        },
+        {
+          "word": "98",
+          "p": 0.21,
+          "at": 54.6
+        },
+        {
+          "word": "988",
+          "p": 0.21,
+          "at": 51.3
+        },
+        {
+          "word": "diet",
+          "p": 0.23,
+          "at": 4.5
+        },
+        {
+          "word": "and",
+          "p": 0.23,
+          "at": 64.5
+        },
+        {
+          "word": "because",
+          "p": 0.26,
+          "at": 62.4
+        },
+        {
+          "word": "as",
+          "p": 0.28,
+          "at": 48.3
+        },
+        {
+          "word": "routine",
+          "p": 0.3,
+          "at": 4.9
+        },
+        {
+          "word": "lifestyle",
+          "p": 0.32,
+          "at": 35.7
+        },
+        {
+          "word": "to",
+          "p": 0.33,
+          "at": 27
+        },
+        {
+          "word": "and",
+          "p": 0.37,
+          "at": 53.5
+        },
+        {
+          "word": "I",
+          "p": 0.38,
+          "at": 28
+        },
+        {
+          "word": "make",
+          "p": 0.38,
+          "at": 44.8
+        },
+        {
+          "word": "a",
+          "p": 0.44,
+          "at": 34.1
+        },
+        {
+          "word": "to",
+          "p": 0.45,
+          "at": 31.1
+        },
+        {
+          "word": "practice",
+          "p": 0.51,
+          "at": 74.8
+        },
+        {
+          "word": "I",
+          "p": 0.52,
+          "at": 14
+        },
+        {
+          "word": "relaxing",
+          "p": 0.53,
+          "at": 24.7
+        },
+        {
+          "word": "maintain",
+          "p": 0.55,
+          "at": 77.4
+        }
+      ],
+      "meanConfidence": 0.79
+    },
+    "ta": {
+      "part": 0,
+      "clips": 1,
+      "transcript": "After I wake up I usually spend a lot of time to lying on the bed and using my phone to build a deal contained with the TikTok application the Facebook application To build the news And I think that is a bad habit for me right now And I would like to change it So that's why I plan to learning English in the morning do exercise in the morning to get a nice body and better health for me",
+      "wordCount": 81,
+      "durationSec": 72.1,
+      "wpm": 67,
+      "pauses": {
+        "count": 8,
+        "long": 3,
+        "longestSec": 4.5,
+        "totalSec": 16.5
+      },
+      "fillers": {
+        "count": 0,
+        "words": []
+      },
+      "repetitions": {
+        "count": 0,
+        "examples": []
+      },
+      "lowConfidence": [
+        {
+          "word": "and",
+          "p": 0.28,
+          "at": 63
+        },
+        {
+          "word": "is",
+          "p": 0.28,
+          "at": 36.9
+        },
+        {
+          "word": "To",
+          "p": 0.33,
+          "at": 29
+        },
+        {
+          "word": "and",
+          "p": 0.37,
+          "at": 17.8
+        },
+        {
+          "word": "deal",
+          "p": 0.43,
+          "at": 23.7
+        },
+        {
+          "word": "And",
+          "p": 0.43,
+          "at": 33
+        },
+        {
+          "word": "After",
+          "p": 0.47,
+          "at": 0
+        },
+        {
+          "word": "right",
+          "p": 0.58,
+          "at": 39.7
+        },
+        {
+          "word": "plan",
+          "p": 0.59,
+          "at": 48
+        }
+      ],
+      "meanConfidence": 0.86
+    }
+  }
+}
